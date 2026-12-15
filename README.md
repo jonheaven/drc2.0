@@ -30,7 +30,7 @@ signed-message precompile, and CLTV time locks.
 1. **Deposit.** Inscribe a DRC-20 `transfer`, then send it to the module script. The
    ledger hands the tokens to the module; the EVM mints them, 18 decimals, to your account.
 2. **Use.** Your tokens are ERC-20s. Swap them on [DogeSwap](contracts/DogeSwap.sol), pool
-   them, lock them, build on them.
+   them, lock them, [airdrop](AIRDROP.md) them to a list in one call, build on them.
 3. **Call.** Inscribe `{"p":"drc20-prog","op":"call","c":"0x…","b":"…"}` and send it to the
    module script, or put up to 56 bytes of calldata in one `OP_RETURN` (Express).
 4. **Withdraw.** Inscribe `{"p":"drc20-module","op":"withdraw","tick":"…","amt":"…","module":"DRC20PROG"}`
@@ -45,7 +45,8 @@ Wallets sign with Dogecoin keys. Nobody needs MetaMask.
 | [spec.md](spec.md) | Normative specification (RFC 2119) |
 | [vectors/](vectors/) | Test vectors: accounts, module script, Express, message digest, CLTV locks, gas |
 | [reference/drc2.mjs](reference/drc2.mjs) | Dependency-free reference helpers (Node); `node reference/vectors.mjs` checks every vector |
-| [contracts/](contracts/) | DogeSwap AMM source, compiled artifact and deploy inscription body |
+| [contracts/](contracts/) | DogeSwap AMM and Drc2Airdrop multisend: sources, compiled artifacts and deploy inscription bodies |
+| [AIRDROP.md](AIRDROP.md) | Drc2Airdrop: pay a list of accounts in one call (optional contract) |
 | [tools/deploy-body.mjs](tools/deploy-body.mjs) | Builds a deploy inscription body from a compiled contract |
 | [IMPLEMENTATION.md](IMPLEMENTATION.md) | How the reference indexer implements it |
 | [DXD.md](DXD.md) | Pairing with DXD for DOGE ↔ token pools |

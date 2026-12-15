@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* Drc2Airdrop (MIT): optional stateless multisend contract, artifact and deploy body
+  ([AIRDROP.md](AIRDROP.md)). No protocol change.
+
 ## 1.0.0-rc.1 (2026-12-15)
 
 First public draft.

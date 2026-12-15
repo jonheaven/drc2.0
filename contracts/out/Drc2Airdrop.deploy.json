@@ -1,0 +1,8 @@
+{
+  "contract": "Drc2Airdrop",
+  "encoding": "zstd",
+  "code_bytes": 1470,
+  "body_bytes": 1238,
+  "gas_limit": 14856000,
+  "body": "{\"p\":\"drc20-prog\",\"op\":\"deploy\",\"b\":\"Aii1L/1gvgTFGwDGbKM4wPQ2XHMYOhly254KP1rOQNGn32yapr8jIpKUtP/t1lmz2VL/M5ROQBrcuywzECYUByaKa0orO8mRAJMAjwDFDSR2Tr9tmOpdOln+8+yy268F8n9huK2vHdgJoMEfwnQYtfuSIR2+da8mBJndrX789tFpHW+1s/Iwrq8QLXcSeezuR31Ky/B/26lto77o2/Z2LvVq3yBB/QnqXzdlLamTScZuB+oTLPBgYDJuaOtF2NVAfcGG2glQ75cHe8ANqI+ngp6/fTDsDvQ11mCPPe4B8k5nmcGh77nTwmb9a5il5/1nlCNdKM/s/hI9422L+jbzAugOgc1mkwPo3RAgMejnv7e93Z7Jtvy2nKrmdFnKp0pHzEIRbFKlU5Z15ZZB0/Z1pAorujGZovXuiGqhUZ3B0kpWViLjY+dvm4b6vfvbHgH9XDQal83m26JBiu3pLRO7K9yz0+k02Z7Xbyunerr2Q/0PFQ/qZhI7T3pbZuqZAKrvO0idzN6f/Om293IY7J/YlbzeSmI/M5D/aooy10r9wZ4duhKG6RpKKBdjiS5fST2NDaV+fde3TXFTJL2JPabXeEXG3HVJfbzKNX953fvbUqQeZM/EDhvZb2S/cBtDOq8nUp8gw7GR8xrvhQnLqRJ+W446oEeytAKbT1dEsm3/mg0ZaEMAKpLE2fmZeersj5ie0J8BBdVb38AW2A7CsQxzTMy4oq7igOpjkngA0fJDw2MzM+WXIK9rjJRh6Jqzv95POGaOkR9WSJjV/1cZ+OPPECwIzvXzbdVU7/L9eP/YoA9WO0Zn4Z6gEpUkUlJxH7tSEmeim5Scv4kVtURaLoXU5vKJlPTkS0i8SclpqQXl2DlH4kr020qlfhd9Z3CoYTTNEGJmREaSplBskGSEqMwDgtImtZLMzExan9Y/AyLg2gPQ0I+bNAs4WSfs0XTBUNOsBn3Ls/MguMVf1cNqkScR2WVowOEQlATCMnv/p8+LS+ecPbgFON8Q15YnynpbWdPCcQmk6eJBDllQo+OxR8zJ+hHG3mbkpagQyt33+/SxEe2ZaaaYAe3fLoZN+qz2QUCNnXF4UryNPkELx+AqBzzwByI01qXbHxXVIsKbkIuIxO/qPBXQ3INQ3n6o9MF9CAMOol0t6XnXAZkgB3vzTdY4LZul+XNJ4rKDEnZQul/BffGSpQY\"}"
+}
