@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Htlc (MIT): hash time-locked escrow for cross-chain swaps, one bytecode for Base and DRC2.0
+  ([SWAPS.md](SWAPS.md)). Draft; no protocol change.
 * Mainnet activation moved from block 6,510,000 to **6,500,000**, published at block
   6,499,961, before either height was reached.
 * Drc2Airdrop (MIT): optional stateless multisend contract, artifact and deploy body
