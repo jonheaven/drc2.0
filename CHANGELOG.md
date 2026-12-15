@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Mainnet activation moved from block 6,510,000 to **6,500,000**, published at block
+  6,499,961, before either height was reached.
 * Drc2Airdrop (MIT): optional stateless multisend contract, artifact and deploy body
   ([AIRDROP.md](AIRDROP.md)). No protocol change.
 
