@@ -1,0 +1,68 @@
+{
+  "description": "0xfb precompile: P2SH(<h> CLTV DROP DUP HASH160 <pkh> EQUALVERIFY CHECKSIG) (spec §7.2)",
+  "vectors": [
+    {
+      "pkscript": "76a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "unlock_height": 1,
+      "redeem_script": "51b17576a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "locked_pkscript": "a914f020e79da7b32450e301e780151d3ee1ce6adbd487",
+      "locked_address": "AEKxFh39AveRrRmzhG3mp39NEVDAsgVpfd"
+    },
+    {
+      "pkscript": "76a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "unlock_height": 16,
+      "redeem_script": "60b17576a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "locked_pkscript": "a91455f718b20fbb1ce668eb8e5eb08a4036e7d8b20b87",
+      "locked_address": "9zGp7Fxz6GJTqZh45xD5XGS9K1j5QtD7zg"
+    },
+    {
+      "pkscript": "76a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "unlock_height": 17,
+      "redeem_script": "0111b17576a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "locked_pkscript": "a91497f9e3e5461156523848887b225b45fb225c460587",
+      "locked_address": "A6Hr42rdekykqSizFtFE9cvKhJupUVQR2E"
+    },
+    {
+      "pkscript": "76a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "unlock_height": 127,
+      "redeem_script": "017fb17576a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "locked_pkscript": "a9140540d991c8d7f964aaa0134f8ca1528f0b3363bc87",
+      "locked_address": "9rv3jCQydgMnPU1oZXZPMUorqLznWe5pu6"
+    },
+    {
+      "pkscript": "76a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "unlock_height": 128,
+      "redeem_script": "028000b17576a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "locked_pkscript": "a914e85293e96b10c1e626fc074b23a141d215c304fb87",
+      "locked_address": "ADcgMVuTSrZtaYjdsZafCm3HykgUTNA1cG"
+    },
+    {
+      "pkscript": "76a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "unlock_height": 255,
+      "redeem_script": "02ff00b17576a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "locked_pkscript": "a9146bec71035fd9c82db5b91e044384ee72002aa4e987",
+      "locked_address": "A2GvDA1KjbyGQjFtDfZuoCPPe9CK9gTmca"
+    },
+    {
+      "pkscript": "76a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "unlock_height": 32768,
+      "redeem_script": "03008000b17576a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "locked_pkscript": "a9144d8ca6a880c412561c01a5949d13dfe1a687424d87",
+      "locked_address": "9yWKBmGeYDesG9cskZVMUGCXEen44ktoUN"
+    },
+    {
+      "pkscript": "76a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "unlock_height": 6600000,
+      "redeem_script": "0340b564b17576a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "locked_pkscript": "a914bbf0e4a40ff2c8cfe26fae0f2140aefc097a79e987",
+      "locked_address": "A9a1bow9v8Mg9miUoPGcys76qbvbSwbgEZ"
+    },
+    {
+      "pkscript": "76a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "unlock_height": 499999999,
+      "redeem_script": "04ff64cd1db17576a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "locked_pkscript": "a9148b2b4d54a315d86969c11adcb8c7203c198dbc9787",
+      "locked_address": "A588TjaYXQ7BDwcHVVgZCsNQ5vSBV19Yuf"
+    }
+  ]
+}

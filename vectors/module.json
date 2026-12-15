@@ -1,0 +1,7 @@
+{
+  "description": "The module script every DRC2.0 inscription is sent to (spec §4.2)",
+  "name": "DRC20PROG",
+  "script": "6a09445243323050524f47",
+  "ledger_key_hash160": "bbaf5fc0d871c5a37aee9a775a59552e9910ad1f",
+  "note": "A DRC-20 ledger keyed like wonky-dogeord stores non-standard scripts under hex hash160(script)."
+}

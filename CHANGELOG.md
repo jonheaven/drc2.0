@@ -1,0 +1,15 @@
+# Changelog
+
+## 1.0.0-rc.1 (2026-12-15)
+
+First public draft.
+
+* Inscription operations `deploy` / `call` / `transact` and `withdraw` (BRC2.0 wire with
+  `drc20-*` names and the `DRC20PROG` module script).
+* Deposits from DRC-20 v1.1 transfer inscriptions; senders limited to P2PKH and P2SH.
+* Chained inscription bodies for contract deploys larger than one scriptSig.
+* Express: one-transaction calls in `OP_RETURN` (`0xD4`).
+* Precompiles: Dogecoin signed message at `0xfe`, CLTV P2SH lock at `0xfb`.
+* Prague and RLP transaction hashes from genesis; chain id `DRC20`; 120-block reorg window.
+* Mainnet activation at block 6,510,000.
+* DogeSwap AMM (MIT) and test vectors.

@@ -1,0 +1,23 @@
+{
+  "description": "DRC2.0 account of a Dogecoin address: keccak256(pkscript)[12..] (spec §3.1)",
+  "vectors": [
+    {
+      "label": "P2PKH of the secp256k1 generator point (compressed)",
+      "address": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+      "pkscript": "76a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+      "evm_address": "0x666b33e0e860c50399bd273ecb52b89344160d17"
+    },
+    {
+      "label": "P2PKH, hash160 = 0x11 x 20",
+      "address": "D6hLULEGDRbk86j58t5iWmeinqM6acA16V",
+      "pkscript": "76a914111111111111111111111111111111111111111188ac",
+      "evm_address": "0x0cc6832a3efca7e338c0b2444eb032bbc5cdcb89"
+    },
+    {
+      "label": "P2SH, hash160 = 0x22 x 20",
+      "address": "9uYkXY8aSzbCAj9rLpWKbmxYfVuM33MqfZ",
+      "pkscript": "a914222222222222222222222222222222222222222287",
+      "evm_address": "0x354fb8d5e121d5b5d268352cda684e06b96ec929"
+    }
+  ]
+}

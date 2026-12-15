@@ -1,0 +1,57 @@
+{
+  "description": "Express OP_RETURN calls (spec §6)",
+  "valid": [
+    {
+      "label": "raw calldata, 2 bytes",
+      "contract": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+      "enc": 0,
+      "payload": "aabb",
+      "data": "d401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a00aabb",
+      "data_len": 26,
+      "script": "6a1ad401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a00aabb",
+      "b64": "AKq7"
+    },
+    {
+      "label": "DogeSwap packed swap: pool 1, token0 -> token1, 1e18 in, min 0.99e18 out",
+      "contract": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+      "enc": 0,
+      "payload": "01000000010100000000000000000de0b6b3a764000000000000000000000dbd2fc137a30000",
+      "data": "d401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a0001000000010100000000000000000de0b6b3a764000000000000000000000dbd2fc137a30000",
+      "data_len": 62,
+      "script": "6a3ed401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a0001000000010100000000000000000de0b6b3a764000000000000000000000dbd2fc137a30000",
+      "b64": "AAEAAAABAQAAAAAAAAAADeC2s6dkAAAAAAAAAAAAAA29L8E3owAA"
+    },
+    {
+      "label": "empty calldata (fallback / receive)",
+      "contract": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+      "enc": 0,
+      "payload": "",
+      "data": "d401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a00",
+      "data_len": 24,
+      "script": "6a18d401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a00",
+      "b64": "AA"
+    }
+  ],
+  "invalid": [
+    {
+      "label": "data longer than 80 bytes",
+      "script": "6a4c51d401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "label": "encoding byte 0x03",
+      "script": "6a18d401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a03"
+    },
+    {
+      "label": "version 0x02",
+      "script": "6a18d402015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a00"
+    },
+    {
+      "label": "header cut short (23 bytes)",
+      "script": "6a17d401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+    },
+    {
+      "label": "trailing byte after the push",
+      "script": "6a18d401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a0000"
+    }
+  ]
+}

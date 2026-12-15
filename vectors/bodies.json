@@ -1,0 +1,5 @@
+{
+  "description": "Inscription bodies built by the reference helpers (spec §4.1, §5.2)",
+  "withdraw": "{\"p\":\"drc20-module\",\"op\":\"withdraw\",\"tick\":\"WOWDOG\",\"amt\":\"1000\",\"module\":\"DRC20PROG\"}",
+  "call_by_address": "{\"p\":\"drc20-prog\",\"op\":\"call\",\"c\":\"0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a\",\"b\":\"AAEAAAABAQAAAAAAAAAADeC2s6dkAAAAAAAAAAAAAA29L8E3owAA\"}"
+}

@@ -1,0 +1,44 @@
+{
+  "description": "Chain id, gas and amount scaling (spec §2, §5, §8)",
+  "chain_id_mainnet": "0x4452433230",
+  "chain_id_mainnet_decimal": "293437911600",
+  "chain_id_mainnet_ascii": "DRC20",
+  "chain_id_testnet": "0x445243323074",
+  "chain_id_testnet_ascii": "DRC20t",
+  "gas_per_byte": 12000,
+  "gas": [
+    {
+      "byte_len": 1,
+      "gas_limit": 12000
+    },
+    {
+      "byte_len": 100,
+      "gas_limit": 1200000
+    },
+    {
+      "byte_len": 4541,
+      "gas_limit": 54492000
+    },
+    {
+      "byte_len": 65536,
+      "gas_limit": 786432000
+    }
+  ],
+  "engine_units": [
+    {
+      "base": "150000000",
+      "dec": 8,
+      "units_18": "1500000000000000000"
+    },
+    {
+      "base": "1",
+      "dec": 0,
+      "units_18": "1000000000000000000"
+    },
+    {
+      "base": "42",
+      "dec": 18,
+      "units_18": "42"
+    }
+  ]
+}
