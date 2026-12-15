@@ -17,7 +17,7 @@ signed-message precompile, and CLTV time locks.
 | Status | **Release candidate 1.0.0-rc.1.** Mainnet activation: **block 6,510,000**. |
 | Normative spec | [spec.md](spec.md) |
 | Engine | [drc20-prog](https://github.com/jonheaven/drc20-prog) (Rust, revm, Prague) |
-| Reference indexer | [dogex](https://github.com/jonheaven/dogex) (`/api/drc2/*`) |
+| Reference indexer | dogex (`/api/drc2/*`), open source at its public launch |
 | Inscriptions | `{"p":"drc20-prog","op":"deploy\|call\|transact",…}`, `{"p":"drc20-module","op":"withdraw",…}` |
 | Module script | `OP_RETURN "DRC20PROG"` (`6a09445243323050524f47`) |
 | Express | `OP_RETURN D4 01 01 <contract> <enc> <calldata>` (≤ 80 bytes) |

@@ -6,7 +6,7 @@ The reference implementation is two pieces:
   `brc20-programmable-module` 0.17.2 with the Dogecoin changes of spec §7 and §12, and an
   `embed` module: a synchronous facade (`deploy`, `call`, `transact`, `deposit`,
   `withdraw`, `finalise_block`, `reorg`, `commit`) plus an in-process JSON-RPC dispatcher.
-* **[dogex](https://github.com/jonheaven/dogex)** opens the engine inside its DRC-20 lane
+* **dogex** (open source at its public launch) opens the engine inside its DRC-20 lane
   (`src/drc2/`). The lane already computes the DRC-20 sat flow, so deposits, withdrawals
   and module inscriptions are hooks on events it already emits.
 

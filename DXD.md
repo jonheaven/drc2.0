@@ -1,6 +1,6 @@
 # DRC2.0 and DXD
 
-DRC2.0 and [DXD](https://github.com/jonheaven/dxd) split the trading problem along the line
+DRC2.0 and [DXD](https://github.com/jonheaven/dxd-spec) split the trading problem along the line
 Dogecoin draws.
 
 | | DXD | DRC2.0 + DogeSwap |
