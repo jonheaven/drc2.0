@@ -1,6 +1,6 @@
 # DRC2.0 — Specification
 
-**Version 1.0.0-rc.1 · Status: Release candidate · Mainnet activation: block 6,510,000**
+**Version 1.0.0-rc.1 · Status: Release candidate · Mainnet activation: block 6,500,000**
 
 The key words MUST, MUST NOT, REQUIRED, SHALL, SHOULD, SHOULD NOT, RECOMMENDED, MAY
 and OPTIONAL are to be read as in RFC 2119.
@@ -35,7 +35,7 @@ decimal strings.
 
 | Parameter | Value |
 |---|---|
-| Activation height `A` (mainnet) | **6,510,000** |
+| Activation height `A` (mainnet) | **6,500,000** |
 | Genesis engine block | height `A − 1` (§8.1) |
 | Chain id | `0x4452433230` (ASCII `DRC20`, 293,437,911,600); testnets `0x445243323074` (`DRC20t`) |
 | EVM specification | Prague, from genesis |

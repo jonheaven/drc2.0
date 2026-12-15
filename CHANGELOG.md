@@ -16,5 +16,5 @@ First public draft.
 * Express: one-transaction calls in `OP_RETURN` (`0xD4`).
 * Precompiles: Dogecoin signed message at `0xfe`, CLTV P2SH lock at `0xfb`.
 * Prague and RLP transaction hashes from genesis; chain id `DRC20`; 120-block reorg window.
-* Mainnet activation at block 6,510,000.
+* Mainnet activation at block 6,500,000.
 * DogeSwap AMM (MIT) and test vectors.
