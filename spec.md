@@ -287,7 +287,8 @@ depend on the mempool.
 
 At height `A`, before any operation of block `A`, the engine is initialised with a genesis
 engine block at height `A − 1` whose hash is block `A`'s parent hash and whose timestamp
-is block `A`'s header time. Genesis deploys the controller at
+is block `A`'s header time. Its parent hash is zero, and the engine holds no block below
+it (no empty blocks are mined from 0). Genesis deploys the controller at
 `0xc54dd4581af2dbf18e4d90840226756e9d2b3cdb` (BRC2.0's address: it is the first contract
 of the engine's indexer account).
 

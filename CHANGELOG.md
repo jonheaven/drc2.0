@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* §8.1: the genesis engine block's parent hash is zero and no engine block exists below it.
+  Clarification of the existing rule (the reference engine needed a fix to open a genesis
+  above height 0).
 * Htlc (MIT): hash time-locked escrow for cross-chain swaps, one bytecode for Base and DRC2.0
   ([SWAPS.md](SWAPS.md)). Draft; no protocol change.
 * Mainnet activation moved from block 6,510,000 to **6,500,000**, published at block
