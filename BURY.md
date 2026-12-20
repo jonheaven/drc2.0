@@ -9,9 +9,9 @@ Dogecoin transaction that carried the call and checks that the coins are really 
 
 | | |
 | --- | --- |
-| Status | Written, not deployed. Constants marked ★ need the owner's sign-off before compiling. |
-| Reward | ★ 10,000 BORKIN per block, flat forever (Dogecoin issues 10,000 DOGE per block the same way) |
-| Start | ★ rewards begin after block 6,520,320 (a day boundary). Burials before it wait and start together. |
+| Status | Accepted (ADR-020). Not deployed yet; must deploy before the start block. |
+| Reward | 10,000 BORKIN per block, flat forever (Dogecoin issues 10,000 DOGE per block the same way) |
+| Start | rewards begin after block 6,520,320 (a day boundary). Burials before it wait and start together. |
 | Lock length | 1 day to about 1 year; unlock heights are multiples of 1,440 blocks |
 | Smallest burial | 1 DOGE |
 | Share | in proportion to DOGE buried, nothing else |
