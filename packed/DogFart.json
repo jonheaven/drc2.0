@@ -1,0 +1,73 @@
+{
+  "contract": "DogFart",
+  "about": "Packed calls for DogFart (contracts/DogFart.sol, DFART.md). Format: PACKED.md.",
+  "ops": [
+    {
+      "op": "0x01",
+      "name": "buy",
+      "trade": true,
+      "doc": "Order borkinIn BORKIN of DFART in this block's batch (the opening batch before OPEN_HEIGHT), for at least minOut DFART at the worst price the block can reach.",
+      "fields": [
+        { "name": "borkinIn", "type": "amount" },
+        { "name": "minOut", "type": "floor" },
+        { "name": "deadline", "type": "uint32", "role": "deadline" }
+      ],
+      "examples": [
+        { "borkinIn": "1000000000000000000000", "minOut": "216000000000000000000000", "deadline": 6530400 },
+        { "borkinIn": "123456789000000000000000", "minOut": "1234560000000000000000000", "deadline": 6531000 }
+      ]
+    },
+    {
+      "op": "0x02",
+      "name": "sell",
+      "trade": true,
+      "doc": "Order dfartIn DFART sold back to the curve in this block's batch, for at least minOut BORKIN at the worst price the block can reach.",
+      "fields": [
+        { "name": "dfartIn", "type": "amount" },
+        { "name": "minOut", "type": "floor" },
+        { "name": "deadline", "type": "uint32", "role": "deadline" }
+      ],
+      "examples": [
+        { "dfartIn": "100000000000000000000000", "minOut": "430000000000000000000", "deadline": 6531000 }
+      ]
+    },
+    {
+      "op": "0x03",
+      "name": "cancel",
+      "doc": "Take back your order while its batch is still open.",
+      "fields": [],
+      "examples": [{}]
+    },
+    {
+      "op": "0x04",
+      "name": "collect",
+      "doc": "Settle your cleared order: DFART into your balance, BORKIN to you.",
+      "fields": [],
+      "examples": [{}]
+    },
+    {
+      "op": "0xe0",
+      "name": "transfer",
+      "doc": "Send DFART to another DRC2.0 account (shared token op).",
+      "fields": [
+        { "name": "to", "type": "address" },
+        { "name": "value", "type": "amount" }
+      ],
+      "examples": [
+        { "to": "0x4444444444444444444444444444444444444444", "value": "69420000000000000000000" }
+      ]
+    },
+    {
+      "op": "0xe1",
+      "name": "approve",
+      "doc": "Let spender move up to value of the sender's DFART (shared token op).",
+      "fields": [
+        { "name": "spender", "type": "address" },
+        { "name": "value", "type": "amount" }
+      ],
+      "examples": [
+        { "spender": "0x5555555555555555555555555555555555555555", "value": "340282366920938463463374607431768211455" }
+      ]
+    }
+  ]
+}

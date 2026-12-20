@@ -53,7 +53,11 @@ COIN = 100_000_000
 FUND = 10 * COIN  # each case spends one confirmed 10 DOGE coin: no unconfirmed chains
 EXPRESS = bytes([0xD4, 0x01, 0x01])
 MODULE_SCRIPT = bytes.fromhex("6a09445243323050524f47")  # vectors/module.json
-CONTRACTS = {"DogeSwap": "11" * 20, "BorkinYard": "22" * 20}  # placeholders, phase 0
+CONTRACTS = {"DogeSwap": "11" * 20, "BorkinYard": "22" * 20, "DogFart": "33" * 20}  # placeholders, phase 0
+# A first $DFART buy is two chained txs (DFART.md): approve DogFart on BorkinYard for 1,000 BORKIN,
+# then buy 1,000 BORKIN of DFART (min 216,000, deadline 6,530,400). Calldata from tools/packed/codec.mjs.
+SAMPLE_BORKIN_APPROVE = bytes.fromhex("e1" + "33" * 20 + "35")
+SAMPLE_DFART_BUY = bytes.fromhex("01359536e0ca8e03")
 SAMPLE_SWAP = bytes.fromhex("01010132f018b0ab8d03")  # vectors/express.json
 BATCH = 250
 ROOT = Path(__file__).resolve().parents[2]
@@ -294,11 +298,39 @@ async def run_boundaries(a: Client, b: Client, addr: str, script: bytes, coins: 
             rec["gate_reason"] = str(e)[:200]
         await send(a, raw, gate=False, rec=rec)
         recs.append(rec)
+    recs += await run_chained_buy(a, script, coins)
     await wait_seen(b, recs, 30)
     await mine_and_check(b, addr, recs, blocks=2)
     for r in recs:
         r["pass"] = all(r.get(k) == v for k, v in r["expect"].items())
     return recs
+
+
+async def run_chained_buy(a: Client, script: bytes, coins: list[Coin]) -> list[dict[str, Any]]:
+    """A first $DFART buy: BORKIN approve, then the buy spending the approve's change while it is
+    still unconfirmed. Both are checked as one plan by the gas rule, sent together, and must relay
+    to B and be mined in the same block."""
+    coin = coins.pop()
+    approve = express_script("BorkinYard", SAMPLE_BORKIN_APPROVE)
+    buy = express_script("DogFart", SAMPLE_DFART_BUY)
+    expect = {"gate_ok": True, "accepted": True, "reached_b": True, "mined": True}
+    raw1, fee1, outs1 = await build(a, [coin], [TxOutput(0, approve)], script, floor_fee)
+    r1: dict[str, Any] = {"case": "$DFART first buy, tx 1 of 2: BORKIN approve", "tx_bytes": len(raw1) // 2, "fee_koinu": fee1, "floor_koinu": floor_fee(len(raw1) // 2, outs1), "expect": expect}
+    await send(a, raw1, gate=True, rec=r1)
+    if not r1.get("accepted"):
+        r1["gate_ok"] = False
+        return [r1]
+    change = (str(r1["txid"]), len(outs1) - 1, outs1[-1].value_koinu)
+    raw2, fee2, outs2 = await build(a, [change], [TxOutput(0, buy)], script, floor_fee)
+    r2: dict[str, Any] = {"case": "$DFART first buy, tx 2 of 2: buy, spending tx 1's unconfirmed change", "tx_bytes": len(raw2) // 2, "fee_koinu": fee2, "floor_koinu": floor_fee(len(raw2) // 2, outs2), "expect": expect}
+    try:
+        assert_gas_plan([raw1, raw2], {(coin[0], coin[1]): coin[2]})
+        r1["gate_ok"] = r2["gate_ok"] = True
+    except (GasCheckError, PolicyError) as e:
+        r1["gate_ok"] = r2["gate_ok"] = False
+        r2["gate_reason"] = str(e)[:200]
+    await send(a, raw2, gate=True, rec=r2)
+    return [r1, r2]
 
 
 async def tx_cost(client: Client, txid: str) -> tuple[int, int]:

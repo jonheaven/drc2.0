@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* DogFart (MIT), "$DFART" ([DFART.md](DFART.md), dogespecs ADR-024): a meme coin sold on a
+  constant-product curve priced in BORKIN. Each block's orders clear at one price
+  `(x + B) / (y + D)`, a block moves the price at most 5% (the bigger side fills pro rata), orders
+  before block 6,530,400 clear together, and at 14,400,000 BORKIN raised the contract seeds a
+  DFART/BORKIN DogeSwap pool at the curve's last price and keeps the shares forever. 1B max supply,
+  no fee, no owner, no premine. Reference model `reference/dogfart.mjs`, vectors
+  `vectors/dog_fart.json`, packed layout `packed/DogFart.json`, an approve + buy chain in the
+  regtest bench, brand art in `brand/dfart/`, launch kit in `launch/DFART.md`. No protocol change.
 * Packed calls ([PACKED.md](PACKED.md), dogespecs ADR-022): one format for every contract's
   Express calls. Minimal LEB128 numbers, decimal amounts (`m × 10^e`), floors rounded down to 6
   significant digits, one encoding per value, and every trade must carry a floor and a deadline.

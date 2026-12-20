@@ -49,6 +49,7 @@ Wallets sign with Dogecoin keys. Nobody needs MetaMask.
 | [contracts/](contracts/) | DogeSwap AMM, Drc2Airdrop multisend and Htlc swap escrow: sources, compiled artifacts and deploy inscription bodies |
 | [PACKED.md](PACKED.md) | Packed calls: one format that fits every contract action in one Express call; layouts in `packed/`, generator in `tools/packed/` |
 | [BURY.md](BURY.md) | BorkinYard: bury your DOGE (a CLTV lock to your own key) and share BORKIN every block |
+| [DFART.md](DFART.md) | DogFart ($DFART): a bonding curve priced in BORKIN where everyone in a block pays one price, graduating into a DogeSwap pool locked by code |
 | [AIRDROP.md](AIRDROP.md) | Drc2Airdrop: pay a list of accounts in one call (optional contract) |
 | [SWAPS.md](SWAPS.md) | Htlc: trustless cross-chain swaps (DOGE ⇄ USDC on Base, DRC2.0 tokens), draft |
 | [tools/deploy-body.mjs](tools/deploy-body.mjs) | Builds a deploy inscription body from a compiled contract |

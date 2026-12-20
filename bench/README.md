@@ -15,6 +15,9 @@ local Dogecoin regtest network, built, relayed between two nodes, and mined.
   mined; one koinu under is never mined; an 81-byte `OP_RETURN`, two `OP_RETURN`s and hard dust are
   refused; a soft-dust output is mined only when its 0.01 Ð is paid. Each case checks both pydoge's
   gate and Core itself.
+* **Chained calls.** A first $DFART buy ([DFART.md](../DFART.md)): a BORKIN approve, then the buy
+  spending the approve's unconfirmed change, checked as one gas plan, sent together, and both must
+  reach node B and be mined.
 
 The nodes run mainnet relay policy (`acceptnonstdtxn=0`; regtest would otherwise accept
 non-standard transactions and hide the failures we test for).

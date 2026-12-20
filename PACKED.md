@@ -120,6 +120,7 @@ is `contracts/PackedCalls.sol`; the reference encoder and decoder is `tools/pack
 | --- | --- | --- |
 | DogeSwap | [packed/DogeSwap.json](packed/DogeSwap.json) | swap, swap2, remove, add, create, transferShares |
 | BorkinYard | [packed/BorkinYard.json](packed/BorkinYard.json) | bury, dig, advance, transfer, approve |
+| DogFart | [packed/DogFart.json](packed/DogFart.json) | buy, sell, cancel, collect, transfer, approve |
 
 Sizes and examples for each op: [packed/LAYOUTS.md](packed/LAYOUTS.md).
 

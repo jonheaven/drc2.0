@@ -1,0 +1,215 @@
+{
+  "description": "DogFart (DFART.md): the batch clearing rule, order shares and graduation, computed by reference/dogfart.mjs independently of the contract. Amounts are 18-decimal units; integer division rounds down exactly where the contract does. Express/packed vectors: vectors/packed_dogfart.json (generated from packed/DogFart.json).",
+  "constants": {
+    "OPEN_HEIGHT": "6530400",
+    "MAX_SUPPLY": "1000000000000000000000000000",
+    "X0": "4800000000000000000000000",
+    "Y0": "1066666666666666666666666666",
+    "GRADUATION_RAISE": "14400000000000000000000000",
+    "X_END": "19200000000000000000000000",
+    "MOVE": "105/100 (spot price), applied to x as sqrt(x^2 * 105 / 100)"
+  },
+  "curve": [
+    {
+      "borkin_raised": "0",
+      "dfart_sold": "0",
+      "spot_e18": "4500000000000000"
+    },
+    {
+      "borkin_raised": "1440000000000000000000000",
+      "dfart_sold": "246153846153846153846153846",
+      "spot_e18": "7605000000000000"
+    },
+    {
+      "borkin_raised": "3600000000000000000000000",
+      "dfart_sold": "457142857142857142857142857",
+      "spot_e18": "13781250000000000"
+    },
+    {
+      "borkin_raised": "7200000000000000000000000",
+      "dfart_sold": "640000000000000000000000000",
+      "spot_e18": "28125000000000000"
+    },
+    {
+      "borkin_raised": "14400000000000000000000000",
+      "dfart_sold": "800000000000000000000000000",
+      "spot_e18": "72000000000000000"
+    }
+  ],
+  "batches": [
+    {
+      "block": 6530400,
+      "note": "opening batch: three pre-orders sent before OPEN_HEIGHT, cleared together; buys over the 5% limit fill pro rata",
+      "before": {
+        "x": "4800000000000000000000000",
+        "y": "1066666666666666666666666666",
+        "upper": "4918536367660607223946098",
+        "lower": "4800000000000000000000000"
+      },
+      "orders": [
+        {
+          "who": "A",
+          "side": "buy",
+          "amount": "1000000000000000000000000",
+          "dfart_out": "17024231029733736438403616",
+          "borkin_out": "921499094264498527188014"
+        },
+        {
+          "who": "B",
+          "side": "buy",
+          "amount": "500000000000000000000000",
+          "dfart_out": "8512115514866868219201699",
+          "borkin_out": "460749547132249263594007"
+        },
+        {
+          "who": "C",
+          "side": "buy",
+          "amount": "10000000000000000000000",
+          "dfart_out": "170242310297337364383851",
+          "borkin_out": "9214990942644985271880"
+        }
+      ],
+      "result": {
+        "inBorkin": "1510000000000000000000000",
+        "fillBorkin": "118536367660607223946098",
+        "inDfart": "0",
+        "fillDfart": "0",
+        "num": "4918536367660607223946098",
+        "den": "1066666666666666666666666666"
+      },
+      "capped": "buys",
+      "after": {
+        "x": "4918536367660607223946098",
+        "y": "1040960077811768724644677065"
+      },
+      "graduates": false
+    },
+    {
+      "block": 6530401,
+      "note": "a quiet block: buys and a sell inside the limit, everyone at one price",
+      "before": {
+        "x": "4918536367660607223946098",
+        "y": "1040960077811768724644677065",
+        "upper": "5039999999999999999999999",
+        "lower": "4800000000000000000000000"
+      },
+      "orders": [
+        {
+          "who": "D",
+          "side": "buy",
+          "amount": "20000000000000000000000",
+          "dfart_out": "4219712077590093447916676",
+          "borkin_out": "0"
+        },
+        {
+          "who": "A",
+          "side": "sell",
+          "amount": "1000000000000000000000000",
+          "dfart_out": "0",
+          "borkin_out": "4739659870685332961629"
+        }
+      ],
+      "result": {
+        "inBorkin": "20000000000000000000000",
+        "fillBorkin": "20000000000000000000000",
+        "inDfart": "1000000000000000000000000",
+        "fillDfart": "1000000000000000000000000",
+        "num": "4938536367660607223946098",
+        "den": "1041960077811768724644677065"
+      },
+      "capped": null,
+      "after": {
+        "x": "4933796707789921890984469",
+        "y": "1037740365734178631196760389"
+      },
+      "graduates": false
+    },
+    {
+      "block": 6530402,
+      "note": "everyone dumps at once: sells over the 5% limit fill pro rata, the rest of the DFART comes back",
+      "before": {
+        "x": "4933796707789921890984469",
+        "y": "1037740365734178631196760389",
+        "upper": "5055637195397688492405004",
+        "lower": "4814892567045417611814290"
+      },
+      "orders": [
+        {
+          "who": "A",
+          "side": "sell",
+          "amount": "16000000000000000000000000",
+          "dfart_out": "1592972805898325387161152",
+          "borkin_out": "66845514003904824624490"
+        },
+        {
+          "who": "B",
+          "side": "sell",
+          "amount": "8500000000000000000000000",
+          "dfart_out": "846266803133485361929362",
+          "borkin_out": "35511679314574438081760"
+        },
+        {
+          "who": "D",
+          "side": "sell",
+          "amount": "4200000000000000000000000",
+          "dfart_out": "418155361548310414129802",
+          "borkin_out": "17546947426025016463928"
+        },
+        {
+          "who": "E",
+          "side": "buy",
+          "amount": "1000000000000000000000",
+          "dfart_out": "215527210894961158537707",
+          "borkin_out": "0"
+        }
+      ],
+      "result": {
+        "inBorkin": "1000000000000000000000",
+        "fillBorkin": "1000000000000000000000",
+        "inDfart": "28700000000000000000000000",
+        "fillDfart": "25842605029419878836779682",
+        "num": "4934796707789921890984469",
+        "den": "1063582970763598510033540071"
+      },
+      "capped": "sells",
+      "after": {
+        "x": "4814892567045417611814291",
+        "y": "1063367443552703548875002364"
+      },
+      "graduates": false
+    }
+  ],
+  "graduation": {
+    "note": "buys pass the graduation point: they fill pro rata up to it, then the pool is seeded at the last curve price",
+    "before": {
+      "x": "19100000000000000000000000",
+      "y": "268062827225130890052356021",
+      "upper": "19200000000000000000000000"
+    },
+    "order": {
+      "who": "F",
+      "side": "buy",
+      "amount": "1000000000000000000000000",
+      "borkin_out": "900000000000000000000000",
+      "dfart_out": "1396160558464223385689354"
+    },
+    "result": {
+      "inBorkin": "1000000000000000000000000",
+      "fillBorkin": "100000000000000000000000",
+      "inDfart": "0",
+      "fillDfart": "0",
+      "num": "19200000000000000000000000",
+      "den": "268062827225130890052356021"
+    },
+    "capped": "graduation",
+    "after": {
+      "x": "19200000000000000000000000",
+      "y": "266666666666666666666666667"
+    },
+    "graduates": true,
+    "pool_seed": {
+      "borkin": "14400000000000000000000000",
+      "dfart": "200000000000000000000000000"
+    }
+  }
+}
