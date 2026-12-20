@@ -1,0 +1,60 @@
+{
+  "contract": "BorkinYard",
+  "about": "Packed calls for BorkinYard (contracts/BorkinYard.sol, BURY.md). Format: PACKED.md.",
+  "ops": [
+    {
+      "op": "0x01",
+      "name": "bury",
+      "doc": "Register output vout of the carrying transaction, a CLTV lock to the sender's own key until unlockHeight.",
+      "fields": [
+        { "name": "vout", "type": "uint8" },
+        { "name": "unlockHeight", "type": "uint32" }
+      ],
+      "examples": [
+        { "vout": 0, "unlockHeight": 6534720 }
+      ]
+    },
+    {
+      "op": "0x02",
+      "name": "dig",
+      "doc": "Mint everything the sender's burials have earned.",
+      "fields": [],
+      "examples": [{}]
+    },
+    {
+      "op": "0x03",
+      "name": "advance",
+      "doc": "Bring the reward index up to date, at most maxBoundaries day boundaries.",
+      "fields": [
+        { "name": "maxBoundaries", "type": "uint16" }
+      ],
+      "examples": [
+        { "maxBoundaries": 30 }
+      ]
+    },
+    {
+      "op": "0xe0",
+      "name": "transfer",
+      "doc": "Send BORKIN to another DRC2.0 account (shared token op).",
+      "fields": [
+        { "name": "to", "type": "address" },
+        { "name": "value", "type": "amount" }
+      ],
+      "examples": [
+        { "to": "0x4444444444444444444444444444444444444444", "value": "1000000000000000000000" }
+      ]
+    },
+    {
+      "op": "0xe1",
+      "name": "approve",
+      "doc": "Let spender move up to value of the sender's BORKIN (shared token op).",
+      "fields": [
+        { "name": "spender", "type": "address" },
+        { "name": "value", "type": "amount" }
+      ],
+      "examples": [
+        { "spender": "0x5555555555555555555555555555555555555555", "value": "340282366920938463463374607431768211455" }
+      ]
+    }
+  ]
+}

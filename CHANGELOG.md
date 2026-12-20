@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* Packed calls ([PACKED.md](PACKED.md), dogespecs ADR-022): one format for every contract's
+  Express calls. Minimal LEB128 numbers, decimal amounts (`m × 10^e`), floors rounded down to 6
+  significant digits, one encoding per value, and every trade must carry a floor and a deadline.
+  Layouts live in `packed/*.json`; `tools/packed/gen.mjs` generates the Solidity dispatchers,
+  vectors (`vectors/packed_*.json`) and the wallet's copy, and proves every op fits 56 bytes at
+  its largest. DogeSwap and BorkinYard now use it: a typical swap is 10 bytes instead of 42,
+  `remove` carries a deadline, and BORKIN transfers, approvals and share transfers fit Express.
+  Contracts expose `PACKED_CALLS() = 1`. No protocol change: to the engine it is ordinary calldata.
 * BorkinYard (MIT), "Bury your DOGE" ([BURY.md](BURY.md), ADR-020): one Dogecoin
   transaction CLTV-locks DOGE to the owner's own key and calls the contract by Express; the
   contract checks the lock with precompiles `0xfa`/`0xfd`/`0xfb` and shares BORKIN per block
@@ -9,8 +17,8 @@
   6,520,320. No protocol change.
 * DogeSwap (MIT): no protocol fee, the whole 0.30% stays with liquidity providers, and
   nothing depends on who deploys it. Swaps take a deadline height; two-hop swaps (`0x02`),
-  Express add liquidity (`0x04`) and Express create pool (`0x05`). The packed swap is 42
-  bytes. `tools/compile.mjs` pins the build. The two earlier test deploys (`0xe997…adb3`,
+  Express add liquidity (`0x04`) and Express create pool (`0x05`), in the packed-call format
+  above. `tools/compile.mjs` pins the build. The two earlier test deploys (`0xe997…adb3`,
   `0x6da4…137d`) are not the venue. No protocol change.
 * §8.1: the genesis engine block's parent hash is zero and no engine block exists below it.
   Clarification of the existing rule (the reference engine needed a fix to open a genesis

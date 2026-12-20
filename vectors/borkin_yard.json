@@ -1,13 +1,13 @@
 {
-  "description": "BorkinYard (BURY.md): packed Express calls and a reward walk-through. Constants: START_HEIGHT 6,520,320, REWARD_PER_BLOCK 10,000 BORKIN (1e22 units), EPOCH 1,440, PREC 1e18. 'minted' is in 18-decimal units; integer division rounds down at each step exactly as the contract does.",
+  "description": "BorkinYard (BURY.md): packed Express calls (PACKED.md; all ops and invalid calls in packed_borkinyard.json) and a reward walk-through. Constants: START_HEIGHT 6,520,320, REWARD_PER_BLOCK 10,000 BORKIN (1e22 units), EPOCH 1,440, PREC 1e18. 'minted' is in 18-decimal units; integer division rounds down at each step exactly as the contract does.",
   "express": [
     {
       "label": "bury: output 0, unlock height 6,534,720",
       "contract": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
-      "calldata": "01000063b640",
-      "data": "d401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a0001000063b640",
+      "calldata": "0100c0ec8e03",
+      "data": "d401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a000100c0ec8e03",
       "data_len": 30,
-      "script": "6a1ed401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a0001000063b640"
+      "script": "6a1ed401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a000100c0ec8e03"
     },
     {
       "label": "dig",
@@ -20,10 +20,10 @@
     {
       "label": "advance: 30 day boundaries",
       "contract": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
-      "calldata": "03001e",
-      "data": "d401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a0003001e",
-      "data_len": 27,
-      "script": "6a1bd401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a0003001e"
+      "calldata": "031e",
+      "data": "d401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a00031e",
+      "data_len": 26,
+      "script": "6a1ad401015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a00031e"
     }
   ],
   "rewards": {

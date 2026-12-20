@@ -49,7 +49,7 @@ function build() {
   const swap = d.dogeswapPackedSwap(1, true, 10n ** 18n, 99n * 10n ** 16n, 6510000);
   const express = [
     { label: 'raw calldata, 2 bytes', contract, enc: 0, payload: 'aabb' },
-    { label: 'DogeSwap packed swap: pool 1, token0 -> token1, 1e18 in, min 0.99e18 out, deadline 6,510,000', contract, enc: 0, payload: d.hex(swap) },
+    { label: 'DogeSwap packed swap (PACKED.md): pool 1, token0 -> token1, 1e18 in, min 0.99e18 out, deadline 6,510,000', contract, enc: 0, payload: d.hex(swap) },
     { label: 'empty calldata (fallback / receive)', contract, enc: 0, payload: '' },
   ].map((x) => {
     const data = d.expressData(x.contract, x.enc, d.unhex(x.payload));

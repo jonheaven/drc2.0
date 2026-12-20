@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
+import {DogeSwapPacked} from "./generated/DogeSwapPacked.sol";
+
 /// @notice The ERC-20 subset DogeSwap uses. DRC-20 tokens deposited into
 /// DRC2.0 are ERC-20s with 18 decimals (the controller's per-ticker wrapper).
 interface IERC20Min {
@@ -23,8 +25,9 @@ interface IERC20Min {
 /// Dogecoin transaction: DRC2.0 runs the deposit before the Express call.
 ///
 /// Swaps take a deadline (a Dogecoin block height); two-hop swaps (A → B → C)
-/// run in one call; packed Express ops cover swaps, liquidity and new pools.
-contract DogeSwap {
+/// run in one call. Every action also has a packed form (PACKED.md) that fits one
+/// Express call, so it costs one Dogecoin transaction.
+contract DogeSwap is DogeSwapPacked {
     struct Pool {
         address token0;
         address token1;
@@ -62,7 +65,6 @@ contract DogeSwap {
     error Slippage();
     error TransferFailed();
     error Overflow();
-    error BadPacked();
     error Expired();
     error BadRoute();
 
@@ -207,7 +209,7 @@ contract DogeSwap {
         emit LiquidityRemoved(id, msg.sender, amount0, amount1, shares);
     }
 
-    function transferShares(uint32 id, address to, uint256 shares) external {
+    function transferShares(uint32 id, address to, uint256 shares) public {
         if (to == address(0)) revert ZeroAddress();
         uint256 have = sharesOf[id][msg.sender];
         if (have < shares) revert InsufficientLiquidity();
@@ -276,61 +278,37 @@ contract DogeSwap {
     }
 
     // ------------------------------------------------------------------
-    // Packed calls (DRC2.0 Express): no selector, fixed big-endian fields.
-    // Express carries at most 56 bytes of calldata.
-    //   0x01 swap:   op(1) id(4) zeroForOne(1) amountIn(16) minOut(16) deadline(4)                  = 42
-    //   0x02 swap2:  op(1) id1(4) zfo1(1) id2(4) zfo2(1) amountIn(16) minOut(16) deadline(4)        = 47
-    //   0x03 remove: op(1) id(4) shares(16) min0(16) min1(16)                                       = 53
-    //   0x04 add:    op(1) id(4) amount0(16) amount1(16) slippageBps(2) deadline(4)                 = 43
-    //   0x05 create: op(1) tokenA(20) tokenB(20)                                                    = 41
-    // `add` takes desired amounts and accepts down to (10000 − slippageBps)/10000 of each.
-    // `remove` has no deadline field (it would not fit); its minimums protect it.
+    // Packed calls (PACKED.md, packed/DogeSwap.json): one Express OP_RETURN each.
+    // DogeSwapPacked (generated) decodes them and refuses any trade without a
+    // floor and a deadline; these hooks run the matching function.
     // ------------------------------------------------------------------
 
-    fallback(bytes calldata data) external returns (bytes memory) {
-        if (data.length == 0) revert BadPacked();
-        uint8 op = uint8(data[0]);
-        if (op == 0x01 && data.length == 42) {
-            return abi.encode(
-                swap(_u32(data, 1), data[5] != 0, _u128(data, 6), _u128(data, 22), _u32(data, 38))
-            );
-        }
-        if (op == 0x02 && data.length == 47) {
-            return abi.encode(_packedSwap2(data));
-        }
-        if (op == 0x03 && data.length == 53) {
-            (uint256 a0, uint256 a1) = removeLiquidity(_u32(data, 1), _u128(data, 5), _u128(data, 21), _u128(data, 37), 0);
-            return abi.encode(a0, a1);
-        }
-        if (op == 0x04 && data.length == 43) {
-            return abi.encode(_packedAdd(data));
-        }
-        if (op == 0x05 && data.length == 41) {
-            return abi.encode(createPool(address(bytes20(data[1:21])), address(bytes20(data[21:41]))));
-        }
-        revert BadPacked();
+    function _packedSwap(SwapCall memory c) internal override returns (bytes memory) {
+        return abi.encode(swap(c.id, c.zeroForOne, c.amountIn, c.minOut, c.deadline));
     }
 
-    function _packedSwap2(bytes calldata data) private returns (uint256) {
-        bool zfo1 = data[5] != 0;
-        bool zfo2 = data[10] != 0;
-        return swap2(_u32(data, 1), zfo1, _u32(data, 6), zfo2, _u128(data, 11), _u128(data, 27), _u32(data, 43));
+    function _packedSwap2(Swap2Call memory c) internal override returns (bytes memory) {
+        return abi.encode(swap2(c.id1, c.zeroForOne1, c.id2, c.zeroForOne2, c.amountIn, c.minOut, c.deadline));
     }
 
-    function _packedAdd(bytes calldata data) private lock notExpired(_u32(data, 39)) returns (uint256) {
-        uint256 bps = uint16(bytes2(data[37:39]));
-        if (bps > 10_000) revert BadPacked();
-        uint256 d0 = _u128(data, 5);
-        uint256 d1 = _u128(data, 21);
-        return _add(_u32(data, 1), d0, d1, (d0 * (10_000 - bps)) / 10_000, (d1 * (10_000 - bps)) / 10_000);
+    function _packedRemove(RemoveCall memory c) internal override returns (bytes memory) {
+        (uint256 amount0, uint256 amount1) = removeLiquidity(c.id, c.shares, c.min0, c.min1, c.deadline);
+        return abi.encode(amount0, amount1);
     }
 
-    function _u32(bytes calldata data, uint256 at) private pure returns (uint32) {
-        return uint32(bytes4(data[at:at + 4]));
+    /// @dev Desired amounts, accepting down to (10000 − slippageBps)/10000 of each.
+    function _packedAdd(AddCall memory c) internal override lock notExpired(c.deadline) returns (bytes memory) {
+        uint256 keep = 10_000 - c.slippageBps;
+        return abi.encode(_add(c.id, c.amount0, c.amount1, (c.amount0 * keep) / 10_000, (c.amount1 * keep) / 10_000));
     }
 
-    function _u128(bytes calldata data, uint256 at) private pure returns (uint256) {
-        return uint128(bytes16(data[at:at + 16]));
+    function _packedCreate(CreateCall memory c) internal override returns (bytes memory) {
+        return abi.encode(createPool(c.tokenA, c.tokenB));
+    }
+
+    function _packedTransferShares(TransferSharesCall memory c) internal override returns (bytes memory) {
+        transferShares(c.id, c.to, c.shares);
+        return "";
     }
 
     // ------------------------------------------------------------------

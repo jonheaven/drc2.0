@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
+import {BorkinYardPacked} from "./generated/BorkinYardPacked.sol";
+
 /// @dev DRC2.0 precompiles (spec §7).
 interface IDrc2TxId {
     function getTxId() external view returns (bytes32);
@@ -40,7 +42,10 @@ interface IDrc2Lock {
 ///
 /// Locks end on day boundaries (multiples of 1,440 blocks), so expiries are
 /// processed once per day boundary, not once per block.
-contract BorkinYard {
+///
+/// Every action, BORKIN transfers included, has a packed form (PACKED.md) that fits
+/// one Express call, so it costs one Dogecoin transaction.
+contract BorkinYard is BorkinYardPacked {
     // ------------------------------------------------------------------
     // Rules (constants: every indexer computes the same thing)
     // ------------------------------------------------------------------
@@ -114,7 +119,6 @@ contract BorkinYard {
     error TooSmall();
     error AlreadyCounted();
     error TooManyBurials();
-    error BadPacked();
     error InsufficientBalance();
     error InsufficientAllowance();
     error ZeroAddress();
@@ -194,26 +198,29 @@ contract BorkinYard {
     }
 
     // ------------------------------------------------------------------
-    // Packed calls (DRC2.0 Express): no selector, big-endian fields
-    //   0x01 bury:    op(1) vout(1) unlockHeight(4) = 6 bytes
-    //   0x02 dig:     op(1)                         = 1 byte
-    //   0x03 advance: op(1) maxBoundaries(2)        = 3 bytes
+    // Packed calls (PACKED.md, packed/BorkinYard.json): one Express OP_RETURN each.
+    // BorkinYardPacked (generated) decodes them; these hooks run the matching function.
     // ------------------------------------------------------------------
 
-    fallback(bytes calldata data) external returns (bytes memory) {
-        if (data.length == 0) revert BadPacked();
-        uint8 op = uint8(data[0]);
-        if (op == 0x01 && data.length == 6) {
-            return abi.encode(bury(uint8(data[1]), uint32(bytes4(data[2:6]))));
-        }
-        if (op == 0x02 && data.length == 1) {
-            return abi.encode(dig());
-        }
-        if (op == 0x03 && data.length == 3) {
-            advance(uint16(bytes2(data[1:3])));
-            return "";
-        }
-        revert BadPacked();
+    function _packedBury(BuryCall memory c) internal override returns (bytes memory) {
+        return abi.encode(bury(c.vout, c.unlockHeight));
+    }
+
+    function _packedDig() internal override returns (bytes memory) {
+        return abi.encode(dig());
+    }
+
+    function _packedAdvance(AdvanceCall memory c) internal override returns (bytes memory) {
+        advance(c.maxBoundaries);
+        return "";
+    }
+
+    function _packedTransfer(TransferCall memory c) internal override returns (bytes memory) {
+        return abi.encode(transfer(c.to, c.value));
+    }
+
+    function _packedApprove(ApproveCall memory c) internal override returns (bytes memory) {
+        return abi.encode(approve(c.spender, c.value));
     }
 
     // ------------------------------------------------------------------
@@ -328,12 +335,12 @@ contract BorkinYard {
     // ERC-20
     // ------------------------------------------------------------------
 
-    function transfer(address to, uint256 value) external returns (bool) {
+    function transfer(address to, uint256 value) public returns (bool) {
         _transfer(msg.sender, to, value);
         return true;
     }
 
-    function approve(address spender, uint256 value) external returns (bool) {
+    function approve(address spender, uint256 value) public returns (bool) {
         allowance[msg.sender][spender] = value;
         emit Approval(msg.sender, spender, value);
         return true;

@@ -40,7 +40,7 @@ more per small holder (a square root, say) would reward exactly that splitting.
 | input 0 | a P2PKH coin of the burier (DRC2.0 sender, spec §6.2) | any |
 | inputs 1+ | more of the burier's coins | any |
 | output *v* | P2SH of `<H> OP_CHECKLOCKTIMEVERIFY OP_DROP OP_DUP OP_HASH160 <burier's pkh> OP_EQUALVERIFY OP_CHECKSIG` (precompile `0xfb`, spec §7.2) | ≥ 1 DOGE |
-| one output | `OP_RETURN` Express: `d4 01 01 <BorkinYard> 00 01 <v:u8> <H:u32 BE>` (30 bytes) | 0 |
+| one output | `OP_RETURN` Express: `d4 01 01 <BorkinYard> 00 01 <v> <H>`, `v` and `H` in LEB128 ([PACKED.md](PACKED.md); 30 bytes for today's heights) | 0 |
 | optional | change to the burier | ≥ 0.01 DOGE, or left to the fee |
 
 Wallets put the lock on output 0 and the Express call on output 1.
@@ -72,20 +72,26 @@ is why heights are multiples of 1,440), so catching up costs one step per day, n
 With nothing buried, that block's BORKIN is never minted.
 
 If nobody touches the yard for months, `dig` may need more gas than one call has; anyone can
-send `advance(n)` (Express `03 <n:u16>`) to catch up `n` days at a time.
+send `advance(n)` (Express `03 <n>`) to catch up `n` days at a time.
 
 ## Express calls
 
+Packed calls ([PACKED.md](PACKED.md), layout [packed/BorkinYard.json](packed/BorkinYard.json)):
+numbers are LEB128, amounts are decimal.
+
 | Op | Bytes | Meaning |
 | --- | --- | --- |
-| `01 <vout:u8> <unlockHeight:u32>` | 6 | bury output `vout` of this transaction until `unlockHeight` |
+| `01 <vout:uint8> <unlockHeight:uint32>` | up to 8 (6 today) | bury output `vout` of this transaction until `unlockHeight` |
 | `02` | 1 | dig: mint everything earned to the caller |
-| `03 <maxBoundaries:u16>` | 3 | catch the reward index up, at most that many days |
+| `03 <maxBoundaries:uint16>` | up to 4 | catch the reward index up, at most that many days |
+| `e0 <to:address> <value:amount>` | up to 40 | send BORKIN (shared token op) |
+| `e1 <spender:address> <value:amount>` | up to 40 | approve a spender, e.g. DogeSwap (shared token op) |
 
 Each address may have 64 unfinished burials at once (keeps `dig` cheap); `dig` forgets ended ones.
 
 Vectors: [vectors/borkin_yard.json](vectors/borkin_yard.json) (packed calls and a full reward
-walk-through computed independently of the contract).
+walk-through computed independently of the contract) and `vectors/packed_borkinyard.json` (every
+op, valid and invalid, generated from the layout).
 
 ## Unlocking
 

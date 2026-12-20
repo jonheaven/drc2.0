@@ -1,0 +1,98 @@
+{
+  "contract": "DogeSwap",
+  "about": "Packed calls for DogeSwap (contracts/DogeSwap.sol). Format: PACKED.md.",
+  "ops": [
+    {
+      "op": "0x01",
+      "name": "swap",
+      "trade": true,
+      "doc": "Swap amountIn of one side of pool id for at least minOut of the other side.",
+      "fields": [
+        { "name": "id", "type": "uint32" },
+        { "name": "zeroForOne", "type": "bool" },
+        { "name": "amountIn", "type": "amount" },
+        { "name": "minOut", "type": "floor" },
+        { "name": "deadline", "type": "uint32", "role": "deadline" }
+      ],
+      "examples": [
+        { "id": 1, "zeroForOne": true, "amountIn": "1000000000000000000", "minOut": "990000000000000000", "deadline": 6510000 },
+        { "id": 12, "zeroForOne": false, "amountIn": "1234500000000000000000", "minOut": "987654000000000000", "deadline": 6600000 }
+      ]
+    },
+    {
+      "op": "0x02",
+      "name": "swap2",
+      "trade": true,
+      "doc": "Two hops in one call: pool id1, then pool id2.",
+      "fields": [
+        { "name": "id1", "type": "uint32" },
+        { "name": "zeroForOne1", "type": "bool" },
+        { "name": "id2", "type": "uint32" },
+        { "name": "zeroForOne2", "type": "bool" },
+        { "name": "amountIn", "type": "amount" },
+        { "name": "minOut", "type": "floor" },
+        { "name": "deadline", "type": "uint32", "role": "deadline" }
+      ],
+      "examples": [
+        { "id1": 1, "zeroForOne1": true, "id2": 2, "zeroForOne2": false, "amountIn": "5000000000000000000000", "minOut": "41000000000000000000", "deadline": 6510000 }
+      ]
+    },
+    {
+      "op": "0x03",
+      "name": "remove",
+      "trade": true,
+      "doc": "Burn shares of pool id for at least min0 and min1 of its tokens.",
+      "fields": [
+        { "name": "id", "type": "uint32" },
+        { "name": "shares", "type": "amount" },
+        { "name": "min0", "type": "floor" },
+        { "name": "min1", "type": "floor" },
+        { "name": "deadline", "type": "uint32", "role": "deadline" }
+      ],
+      "examples": [
+        { "id": 1, "shares": "31622776601683792319", "min0": "990000000000000000000", "min1": "9900000000000000000", "deadline": 6510000 }
+      ]
+    },
+    {
+      "op": "0x04",
+      "name": "add",
+      "trade": true,
+      "doc": "Add up to amount0 and amount1 to pool id at its price, accepting down to (10000 - slippageBps)/10000 of each.",
+      "fields": [
+        { "name": "id", "type": "uint32" },
+        { "name": "amount0", "type": "amount" },
+        { "name": "amount1", "type": "amount" },
+        { "name": "slippageBps", "type": "uint16", "role": "slippage" },
+        { "name": "deadline", "type": "uint32", "role": "deadline" }
+      ],
+      "examples": [
+        { "id": 1, "amount0": "1000000000000000000000", "amount1": "10000000000000000000", "slippageBps": 100, "deadline": 6510000 }
+      ]
+    },
+    {
+      "op": "0x05",
+      "name": "create",
+      "doc": "Create the empty pool for tokenA and tokenB.",
+      "fields": [
+        { "name": "tokenA", "type": "address" },
+        { "name": "tokenB", "type": "address" }
+      ],
+      "examples": [
+        { "tokenA": "0x1111111111111111111111111111111111111111", "tokenB": "0x2222222222222222222222222222222222222222" }
+      ]
+    },
+    {
+      "op": "0x06",
+      "name": "transferShares",
+      "doc": "Give shares of pool id to another DRC2.0 account.",
+      "fields": [
+        { "name": "id", "type": "uint32" },
+        { "name": "to", "type": "address" },
+        { "name": "shares", "type": "amount" }
+      ],
+      "examples": [
+        { "id": 3, "to": "0x3333333333333333333333333333333333333333", "shares": "1000000000000000000" }
+      ]
+    }
+  ]
+}
