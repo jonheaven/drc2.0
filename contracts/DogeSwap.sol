@@ -9,7 +9,7 @@ interface IERC20Min {
     function balanceOf(address account) external view returns (uint256);
 }
 
-/// @title DogeSwap 2
+/// @title DogeSwap
 /// @notice Constant-product pools (x * y = k) for DRC2.0, in one immutable
 /// contract. Every pool lives here and is named by a small integer id, so a
 /// swap fits in one Dogecoin OP_RETURN (DRC2.0 Express).
@@ -22,9 +22,8 @@ interface IERC20Min {
 /// then swap and add liquidity. A DRC-20 deposit and a swap can share one
 /// Dogecoin transaction: DRC2.0 runs the deposit before the Express call.
 ///
-/// Changes from DogeSwap 1: the 0.05% protocol fee is gone; swaps take a
-/// deadline (a Dogecoin block height); two-hop swaps (A → B → C) in one call;
-/// packed Express ops for adding liquidity and creating a pool.
+/// Swaps take a deadline (a Dogecoin block height); two-hop swaps (A → B → C)
+/// run in one call; packed Express ops cover swaps, liquidity and new pools.
 contract DogeSwap {
     struct Pool {
         address token0;
@@ -34,7 +33,7 @@ contract DogeSwap {
         uint256 totalShares;
     }
 
-    uint256 public constant VERSION = 2;
+    uint256 public constant VERSION = 1;
     uint256 public constant FEE_BPS = 30;
     uint256 public constant MINIMUM_LIQUIDITY = 1000;
 

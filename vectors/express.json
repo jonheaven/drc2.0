@@ -12,7 +12,7 @@
       "b64": "AKq7"
     },
     {
-      "label": "DogeSwap 2 packed swap: pool 1, token0 -> token1, 1e18 in, min 0.99e18 out, deadline 6,510,000",
+      "label": "DogeSwap packed swap: pool 1, token0 -> token1, 1e18 in, min 0.99e18 out, deadline 6,510,000",
       "contract": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
       "enc": 0,
       "payload": "01000000010100000000000000000de0b6b3a764000000000000000000000dbd2fc137a30000006355b0",

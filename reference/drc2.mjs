@@ -172,7 +172,7 @@ export function opReturnScript(data) {
   return Buffer.concat([Buffer.from([0x6a]), push, d]);
 }
 
-// DogeSwap 2 packed ops (contracts/DogeSwap.sol): op byte, then fixed big-endian fields.
+// DogeSwap packed ops (contracts/DogeSwap.sol): op byte, then fixed big-endian fields.
 // `deadline` is a Dogecoin block height, 0 = none.
 
 function packU(b, v, off, bytes) {
@@ -239,7 +239,7 @@ export function dogeswapPackedCreate(tokenA, tokenB) {
   return Buffer.concat([Buffer.from([0x05]), a, c]);
 }
 
-/** DogeSwap 2 quote: 30 bps of the input stays in the pool, nobody else is paid. */
+/** DogeSwap quote: 30 bps of the input stays in the pool, nobody else is paid. */
 export function dogeswapQuote(amountIn, reserveIn, reserveOut) {
   const a = BigInt(amountIn), rIn = BigInt(reserveIn), rOut = BigInt(reserveOut);
   if (a <= 0n || rIn <= 0n || rOut <= 0n) return 0n;
