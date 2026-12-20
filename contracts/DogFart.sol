@@ -10,6 +10,11 @@ interface IERC20Min {
     function symbol() external view returns (string memory);
 }
 
+interface IBorkinYardMin {
+    function START_HEIGHT() external view returns (uint256);
+    function REWARD_PER_BLOCK() external view returns (uint256);
+}
+
 interface IDogeSwapMin {
     function VERSION() external view returns (uint256);
     function addLiquidity(
@@ -31,8 +36,10 @@ interface IDogeSwapMin {
 /// matching new DFART into a DogeSwap pool at the curve's last price and keeps the pool
 /// shares forever: it has no code that can remove them.
 ///
-/// No owner, no admin, no pause, no upgrade, no fee, no premine, no team allocation, no
-/// constructor arguments. DFART is minted only for buyers and, once, into the pool.
+/// No owner, no admin, no pause, no upgrade, no fee, no premine, no team allocation. The
+/// constructor takes only where BORKIN and DogeSwap live and the logo's inscription id, all
+/// three readable forever and checked before anything is stored. DFART is minted only for
+/// buyers and, once, into the pool.
 ///
 /// Rules: DFART.md. Packed calls: packed/DogFart.json (PACKED.md).
 contract DogFart is DogFartPacked {
@@ -56,12 +63,12 @@ contract DogFart is DogFartPacked {
     uint256 public constant MOVE_NUM = 105;
     uint256 public constant MOVE_DEN = 100;
 
-    /// @notice BorkinYard (BORKIN token). Set before compiling; the constructor refuses anything else.
-    address public constant BORKIN = 0x0000000000000000000000000000000000000000;
-    /// @notice DogeSwap (VERSION() == 1). Set before compiling; the constructor refuses anything else.
-    address public constant DOGESWAP = 0x0000000000000000000000000000000000000000;
-    /// @notice Inscription id of the logo (brand/dfart/logo.png), "<txid>i0". Set before compiling.
-    string public constant LOGO = "";
+    /// @notice BorkinYard (the BORKIN token). Given at deploy; the constructor refuses anything else.
+    address public immutable BORKIN;
+    /// @notice DogeSwap (VERSION() == 1). Given at deploy; the constructor refuses anything else.
+    address public immutable DOGESWAP;
+    /// @notice Inscription id of the logo (brand/dfart/logo-64.png), "<64 hex txid>i<index>".
+    string public LOGO;
 
     // ------------------------------------------------------------------
     // ERC-20
@@ -150,13 +157,33 @@ contract DogFart is DogFartPacked {
     error NotBeforeGraduation();
     error BadSetup();
 
-    constructor() {
-        if (BORKIN.code.length == 0 || keccak256(bytes(IERC20Min(BORKIN).symbol())) != keccak256("BORKIN")) {
-            revert BadSetup();
-        }
-        if (DOGESWAP.code.length == 0 || IDogeSwapMin(DOGESWAP).VERSION() != 1) revert BadSetup();
-        if (bytes(LOGO).length < 66) revert BadSetup();
+    /// @dev The three arguments sit in plain sight at the end of the deploy inscription, so anyone
+    /// can rebuild the bytecode, append them and compare. The checks stop a typo, not a fake
+    /// yard: which DogFart is the real one is the address dogex and the site publish.
+    constructor(address borkin, address dogeswap, string memory logo) {
+        if (
+            borkin.code.length == 0 || keccak256(bytes(IERC20Min(borkin).symbol())) != keccak256("BORKIN")
+                || IBorkinYardMin(borkin).START_HEIGHT() != 6_520_320
+                || IBorkinYardMin(borkin).REWARD_PER_BLOCK() != 10_000e18
+        ) revert BadSetup();
+        if (dogeswap.code.length == 0 || IDogeSwapMin(dogeswap).VERSION() != 1) revert BadSetup();
+        if (!_isInscriptionId(bytes(logo))) revert BadSetup();
         if (block.number >= OPEN_HEIGHT) revert BadSetup();
+        BORKIN = borkin;
+        DOGESWAP = dogeswap;
+        LOGO = logo;
+    }
+
+    /// @dev "<64 lowercase hex>i<1 to 9 digits>".
+    function _isInscriptionId(bytes memory s) private pure returns (bool) {
+        if (s.length < 66 || s.length > 74 || s[64] != "i") return false;
+        for (uint256 i; i < s.length; ++i) {
+            if (i == 64) continue;
+            bytes1 c = s[i];
+            bool digit = c >= "0" && c <= "9";
+            if (i < 64 ? !(digit || (c >= "a" && c <= "f")) : !digit) return false;
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------

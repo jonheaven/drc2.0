@@ -9,7 +9,10 @@
   DFART/BORKIN DogeSwap pool at the curve's last price and keeps the shares forever. 1B max supply,
   no fee, no owner, no premine. Reference model `reference/dogfart.mjs`, vectors
   `vectors/dog_fart.json`, packed layout `packed/DogFart.json`, an approve + buy chain in the
-  regtest bench, brand art in `brand/dfart/`, launch kit in `launch/DFART.md`. No protocol change.
+  regtest bench, brand art in `brand/dfart/` (with `logo-64.png`, the 942-byte on-chain logo from
+  `tools/pixel-logo.mjs`), launch kit in `launch/DFART.md`. BorkinYard, DogeSwap and the logo id are
+  constructor arguments, so the doginals.lol studio wizard can deploy it without a recompile. No
+  protocol change.
 * Packed calls ([PACKED.md](PACKED.md), dogespecs ADR-022): one format for every contract's
   Express calls. Minimal LEB128 numbers, decimal amounts (`m × 10^e`), floors rounded down to 6
   significant digits, one encoding per value, and every trade must carry a floor and a deadline.

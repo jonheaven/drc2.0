@@ -167,7 +167,7 @@ Heights are the plan; times are rough (1 block ≈ 1 minute).
 | Before 6,520,320 | BorkinYard and DogeSwap deployed; set `DOGEX_DRC2_BORKIN_YARD` / `DOGEX_DRC2_DOGESWAP` | owner |
 | 6,520,320 (about 30 Dec) | BORKIN starts. Post the Bury thread; tease $DFART with the logo only ("something smells… 6,530,400") | owner posts |
 | Start + 2 days | Check DOGE buried. If too little for BORKIN to be within reach, move `OPEN_HEIGHT` later (start + n × 1,440) before compiling | owner decides |
-| Start + 3–5 days | Inscribe the logo, put `<LOGO_ID>` + addresses into DogFart.sol, compile, deploy, set `DOGEX_DRC2_DOGFART`. Small real test: one pre-order + cancel, check `/api/tx/watch` | owner |
+| Start + 3–5 days | Follow the launch wizard on `/drc2/studio`: inscribe `logo-64.png`, deploy with the BorkinYard + DogeSwap addresses and `<LOGO_ID>`, check the read-back, set `DOGEX_DRC2_DOGFART`. Small real test: one pre-order + cancel, check `/api/tx/watch` | owner |
 | Same day | Post the launch thread (pre-orders open) and the verify-it-yourself post | owner posts |
 | OPEN − 60 blocks | "One hour: every order sent before 6,530,400 clears together." | owner posts |
 | OPEN (6,530,400, about 6 Jan) | Opening batch clears on the first call after it. Post the opening price and fill fraction from the `Cleared` log. | owner posts |

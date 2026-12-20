@@ -39,7 +39,7 @@ the pool shares forever.
 | Snipers and bundlers buy the first block | Every order sent before block 6,530,400 clears in one opening batch at one price. Nobody is first. |
 | Sandwiches: a bot pays a higher fee to buy just before you and sells just after | Everyone in a block gets the same price, so buying "just before you" gets nothing. A block can move the price at most 5%, which caps what anyone gains by joining your block and selling in the next. |
 | A trade waits in the mempool and fills later at a bad price | Every buy and sell carries a floor and a deadline height (PACKED.md §4). The floor is checked against the worst price the block can reach, so it always holds. |
-| Team and insider bags | DFART is minted only for buyers and, once, into the pool. No constructor arguments, no owner: anyone can rebuild the bytecode and compare it. |
+| Team and insider bags | DFART is minted only for buyers and, once, into the pool. No owner. The only constructor arguments are the BorkinYard and DogeSwap addresses and the logo id, which sit at the end of the deploy inscription: anyone can rebuild the bytecode, append them and compare. |
 | Liquidity pulled ("rug") | The pool shares are held by DogFart, which has no code that can remove or move them. |
 | Someone opens the DEX pool early at a silly price and spoils graduation | Before graduation, DFART cannot be sent to DogeSwap, so the DFART/BORKIN pool cannot exist until DogFart seeds it. |
 | Platform fee on every trade | None. |
@@ -157,14 +157,27 @@ DOGE. The regtest bench sends that pair as a chain and requires both to relay an
 
 ## Deploying (owner)
 
-1. BorkinYard and DogeSwap are deployed first. Put their addresses in `BORKIN` and `DOGESWAP`, and
-   the logo's inscription id (`brand/dfart/logo.png`, inscribed as a Doginal) in `LOGO`. The
-   constructor refuses to deploy unless BORKIN answers `symbol() = "BORKIN"`, DogeSwap answers
-   `VERSION() = 1`, `LOGO` is set, and the block is before 6,530,400.
-2. `node tools/compile.mjs contracts/DogFart.sol`, then `node tools/deploy-body.mjs contracts/out/DogFart.json`, then deploy.
-3. Set `DOGEX_DRC2_DOGFART=0x…` (from the deploy receipt). The site opens `/drc2/dfart` only when it is
+The launch wizard on doginals.lol `/drc2/studio` walks through these steps, checks each against
+the chain and has the button for each one.
+
+1. BorkinYard and DogeSwap are deployed first.
+2. Inscribe the logo: `brand/dfart/logo-64.png`, the 64×64 pixel version (942 bytes, one small
+   inscription; `tools/pixel-logo.mjs` makes it from `logo.png`, same bytes every time).
+3. `node tools/compile.mjs contracts/DogFart.sol`. The bytecode has no addresses in it, so it is
+   compiled once and anyone gets the same bytes.
+4. Deploy with three constructor arguments, ABI-encoded after the bytecode:
+   `(address borkin, address dogeswap, string logo)`. The wizard builds this body in the browser;
+   by hand it is `node tools/deploy-body.mjs contracts/out/DogFart.json <argsHex>`. The constructor
+   refuses unless BORKIN answers `symbol() = "BORKIN"`, `START_HEIGHT() = 6,520,320` and
+   `REWARD_PER_BLOCK() = 10,000`, DogeSwap answers `VERSION() = 1`, the logo is an inscription id
+   (`<64 hex>i<n>`), and the block is before 6,530,400. These checks stop a typo, not a fake yard:
+   the real DogFart is the address the indexer and the site publish.
+5. Read back `BORKIN()`, `DOGESWAP()`, `LOGO()`, `OPEN_HEIGHT()` and `PACKED_CALLS()`, then set
+   `DOGEX_DRC2_DOGFART=0x…` (from the deploy receipt). The site opens `/drc2/dfart` only when it is
    set and the contract answers `PACKED_CALLS() = 1`.
-4. If BorkinYard's start moves, move `OPEN_HEIGHT` with it (start + 10,080), before compiling.
+6. Opening day: any order clears the batch before it. If a batch closes and nobody orders after it,
+   anyone may call `poke()`; if the pool seed fails at graduation, anyone may call `seedPool()`.
+7. If BorkinYard's start moves, move `OPEN_HEIGHT` with it (start + 10,080), before compiling.
 
 ## Risks, said plainly
 
