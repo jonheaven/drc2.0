@@ -212,7 +212,8 @@ if (isMain) {
     writeFileSync(file, text);
     console.log(`wrote ${file}`);
   } else {
-    const ok = readFileSync(file, 'utf8') === text;
+    // Compare parsed JSON, so a CRLF checkout still matches.
+    const ok = JSON.stringify(JSON.parse(readFileSync(file, 'utf8'))) === JSON.stringify(JSON.parse(text));
     console.log(ok ? 'dog_fart.json: ok' : 'dog_fart.json: MISMATCH');
     process.exit(ok ? 0 : 1);
   }
