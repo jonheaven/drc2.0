@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+* BorkinYard (MIT), "Bury your DOGE" ([BURY.md](BURY.md), ADR-020, proposed): one Dogecoin
+  transaction CLTV-locks DOGE to the owner's own key and calls the contract by Express; the
+  contract checks the lock with precompiles `0xfa`/`0xfd`/`0xfb` and shares BORKIN per block
+  across all buried DOGE. Vectors in `vectors/borkin_yard.json`. Reward and start block await
+  sign-off. No protocol change.
 * DogeSwap 2 (MIT) replaces DogeSwap 1. The 0.05% protocol fee to the deployer is gone: the
   whole 0.30% stays with liquidity providers, and nothing depends on who deploys it. Swaps
   take a deadline height; two-hop swaps (`0x02`), Express add liquidity (`0x04`) and Express
