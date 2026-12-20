@@ -29,7 +29,8 @@ signed-message precompile, and CLTV time locks.
 
 1. **Deposit.** Inscribe a DRC-20 `transfer`, then send it to the module script. The
    ledger hands the tokens to the module; the EVM mints them, 18 decimals, to your account.
-2. **Use.** Your tokens are ERC-20s. Swap them on [DogeSwap](contracts/DogeSwap.sol), pool
+2. **Use.** Your tokens are ERC-20s. Swap them on [DogeSwap](contracts/DogeSwap.sol) (0.30%, all to liquidity
+   providers, no owner), pool
    them, lock them, [airdrop](AIRDROP.md) them to a list in one call, build on them.
 3. **Call.** Inscribe `{"p":"drc20-prog","op":"call","c":"0x…","b":"…"}` and send it to the
    module script, or put up to 56 bytes of calldata in one `OP_RETURN` (Express).

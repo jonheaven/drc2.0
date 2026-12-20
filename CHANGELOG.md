@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+* DogeSwap 2 (MIT) replaces DogeSwap 1. The 0.05% protocol fee to the deployer is gone: the
+  whole 0.30% stays with liquidity providers, and nothing depends on who deploys it. Swaps
+  take a deadline height; two-hop swaps (`0x02`), Express add liquidity (`0x04`) and Express
+  create pool (`0x05`). The packed swap is now 42 bytes. `tools/compile.mjs` pins the build.
+  The two DogeSwap 1 deployments (`0xe997…adb3`, `0x6da4…137d`) are not the venue.
+  No protocol change.
 * §8.1: the genesis engine block's parent hash is zero and no engine block exists below it.
   Clarification of the existing rule (the reference engine needed a fix to open a genesis
   above height 0).

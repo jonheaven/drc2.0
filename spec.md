@@ -375,7 +375,7 @@ Checked against Dogecoin Core `1.14.7` master (`13ab626ec`, 2026-12-14):
 ## 14. Security considerations
 
 * **Ordering.** Miners order transactions within a block and can sandwich AMM trades.
-  Contracts SHOULD take a minimum-output argument (DogeSwap does).
+  Contracts SHOULD take a minimum-output argument and a deadline height (DogeSwap does).
 * **No mempool state.** Nothing executes before confirmation; UIs MUST show pending
   operations as pending.
 * **Gas.** Gas scales with bytes the sender paid for; the engine caps calldata at 1 MiB.

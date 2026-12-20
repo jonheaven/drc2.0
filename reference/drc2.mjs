@@ -172,20 +172,79 @@ export function opReturnScript(data) {
   return Buffer.concat([Buffer.from([0x6a]), push, d]);
 }
 
-/** DogeSwap packed swap (38 bytes): 0x01 ‖ pool u32 ‖ zeroForOne u8 ‖ amountIn u128 ‖ minOut u128, big-endian. */
-export function dogeswapPackedSwap(pool, zeroForOne, amountIn, minOut) {
-  const b = Buffer.alloc(38);
+// DogeSwap 2 packed ops (contracts/DogeSwap.sol): op byte, then fixed big-endian fields.
+// `deadline` is a Dogecoin block height, 0 = none.
+
+function packU(b, v, off, bytes) {
+  const h = BigInt(v).toString(16).padStart(bytes * 2, '0');
+  if (BigInt(v) < 0n || h.length > bytes * 2) throw new Error(`u${bytes * 8} out of range`);
+  Buffer.from(h, 'hex').copy(b, off);
+}
+
+/** 0x01 swap (42 bytes): pool u32 ‖ zeroForOne u8 ‖ amountIn u128 ‖ minOut u128 ‖ deadline u32. */
+export function dogeswapPackedSwap(pool, zeroForOne, amountIn, minOut, deadline = 0) {
+  const b = Buffer.alloc(42);
   b[0] = 0x01;
-  b.writeUInt32BE(pool, 1);
+  packU(b, pool, 1, 4);
   b[5] = zeroForOne ? 1 : 0;
-  const w = (v, off) => {
-    const h = BigInt(v).toString(16).padStart(32, '0');
-    if (h.length > 32) throw new Error('u128 overflow');
-    Buffer.from(h, 'hex').copy(b, off);
-  };
-  w(amountIn, 6);
-  w(minOut, 22);
+  packU(b, amountIn, 6, 16);
+  packU(b, minOut, 22, 16);
+  packU(b, deadline, 38, 4);
   return b;
+}
+
+/** 0x02 two-hop swap (47 bytes): pool1 u32 ‖ zfo1 u8 ‖ pool2 u32 ‖ zfo2 u8 ‖ amountIn u128 ‖ minOut u128 ‖ deadline u32. */
+export function dogeswapPackedSwap2(pool1, zeroForOne1, pool2, zeroForOne2, amountIn, minOut, deadline = 0) {
+  const b = Buffer.alloc(47);
+  b[0] = 0x02;
+  packU(b, pool1, 1, 4);
+  b[5] = zeroForOne1 ? 1 : 0;
+  packU(b, pool2, 6, 4);
+  b[10] = zeroForOne2 ? 1 : 0;
+  packU(b, amountIn, 11, 16);
+  packU(b, minOut, 27, 16);
+  packU(b, deadline, 43, 4);
+  return b;
+}
+
+/** 0x03 remove (53 bytes): pool u32 ‖ shares u128 ‖ min0 u128 ‖ min1 u128. */
+export function dogeswapPackedRemove(pool, shares, min0, min1) {
+  const b = Buffer.alloc(53);
+  b[0] = 0x03;
+  packU(b, pool, 1, 4);
+  packU(b, shares, 5, 16);
+  packU(b, min0, 21, 16);
+  packU(b, min1, 37, 16);
+  return b;
+}
+
+/** 0x04 add (43 bytes): pool u32 ‖ amount0 u128 ‖ amount1 u128 ‖ slippageBps u16 ‖ deadline u32. */
+export function dogeswapPackedAdd(pool, amount0, amount1, slippageBps, deadline = 0) {
+  if (slippageBps < 0 || slippageBps > 10000) throw new Error('slippageBps out of range');
+  const b = Buffer.alloc(43);
+  b[0] = 0x04;
+  packU(b, pool, 1, 4);
+  packU(b, amount0, 5, 16);
+  packU(b, amount1, 21, 16);
+  packU(b, slippageBps, 37, 2);
+  packU(b, deadline, 39, 4);
+  return b;
+}
+
+/** 0x05 create pool (41 bytes): tokenA ‖ tokenB, 20 bytes each. */
+export function dogeswapPackedCreate(tokenA, tokenB) {
+  const t = (a) => Buffer.from(a.replace(/^0x/, ''), 'hex');
+  const [a, c] = [t(tokenA), t(tokenB)];
+  if (a.length !== 20 || c.length !== 20) throw new Error('token must be 20 bytes');
+  return Buffer.concat([Buffer.from([0x05]), a, c]);
+}
+
+/** DogeSwap 2 quote: 30 bps of the input stays in the pool, nobody else is paid. */
+export function dogeswapQuote(amountIn, reserveIn, reserveOut) {
+  const a = BigInt(amountIn), rIn = BigInt(reserveIn), rOut = BigInt(reserveOut);
+  if (a <= 0n || rIn <= 0n || rOut <= 0n) return 0n;
+  const inWithFee = a * 9970n;
+  return (inWithFee * rOut) / (rIn * 10000n + inWithFee);
 }
 
 // ---------------------------------------------------------------- 0xfe message digest

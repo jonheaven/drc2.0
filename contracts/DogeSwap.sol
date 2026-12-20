@@ -9,16 +9,22 @@ interface IERC20Min {
     function balanceOf(address account) external view returns (uint256);
 }
 
-/// @title DogeSwap
+/// @title DogeSwap 2
 /// @notice Constant-product pools (x * y = k) for DRC2.0, in one immutable
 /// contract. Every pool lives here and is named by a small integer id, so a
-/// swap fits in one Dogecoin OP_RETURN (DRC2.0 Express, 38 bytes of calldata).
+/// swap fits in one Dogecoin OP_RETURN (DRC2.0 Express).
 ///
-/// Fees: 0.30% of every swap input. 0.25% stays in the pool for liquidity
-/// providers; 0.05% goes to `feeTo`, fixed at deployment. Nothing else can
-/// change: no owner, no upgrade, no pause.
+/// Fee: 0.30% of every swap input, all of it kept by the pool for its
+/// liquidity providers. Nobody else is paid: no protocol fee, no owner, no
+/// upgrade, no pause, no constructor arguments. Who deploys it changes nothing.
 ///
-/// Callers approve DogeSwap on a token once, then swap and add liquidity.
+/// Callers approve DogeSwap on a token once (an Express call to the token),
+/// then swap and add liquidity. A DRC-20 deposit and a swap can share one
+/// Dogecoin transaction: DRC2.0 runs the deposit before the Express call.
+///
+/// Changes from DogeSwap 1: the 0.05% protocol fee is gone; swaps take a
+/// deadline (a Dogecoin block height); two-hop swaps (A → B → C) in one call;
+/// packed Express ops for adding liquidity and creating a pool.
 contract DogeSwap {
     struct Pool {
         address token0;
@@ -28,12 +34,9 @@ contract DogeSwap {
         uint256 totalShares;
     }
 
+    uint256 public constant VERSION = 2;
     uint256 public constant FEE_BPS = 30;
-    uint256 public constant PROTOCOL_BPS = 5;
     uint256 public constant MINIMUM_LIQUIDITY = 1000;
-
-    /// @notice Receives the 0.05% protocol fee.
-    address public immutable feeTo;
 
     uint32 public poolCount;
     mapping(uint32 => Pool) public pools;
@@ -46,7 +49,7 @@ contract DogeSwap {
     event PoolCreated(uint32 indexed id, address indexed token0, address indexed token1);
     event LiquidityAdded(uint32 indexed id, address indexed provider, uint256 amount0, uint256 amount1, uint256 shares);
     event LiquidityRemoved(uint32 indexed id, address indexed provider, uint256 amount0, uint256 amount1, uint256 shares);
-    event Swap(uint32 indexed id, address indexed trader, bool zeroForOne, uint256 amountIn, uint256 amountOut, uint256 protocolFee);
+    event Swap(uint32 indexed id, address indexed trader, bool zeroForOne, uint256 amountIn, uint256 amountOut);
     event Sync(uint32 indexed id, uint128 reserve0, uint128 reserve1);
     event SharesTransferred(uint32 indexed id, address indexed from, address indexed to, uint256 shares);
 
@@ -61,6 +64,8 @@ contract DogeSwap {
     error TransferFailed();
     error Overflow();
     error BadPacked();
+    error Expired();
+    error BadRoute();
 
     modifier lock() {
         if (unlocked != 1) revert Locked();
@@ -69,8 +74,11 @@ contract DogeSwap {
         unlocked = 1;
     }
 
-    constructor() {
-        feeTo = msg.sender;
+    /// @dev `deadline` is a Dogecoin block height (DRC2.0 engine blocks carry
+    /// Dogecoin heights). 0 means no deadline.
+    modifier notExpired(uint32 deadline) {
+        if (deadline != 0 && block.number > deadline) revert Expired();
+        _;
     }
 
     // ------------------------------------------------------------------
@@ -93,20 +101,17 @@ contract DogeSwap {
         return (p.token0, p.token1, p.reserve0, p.reserve1, p.totalShares);
     }
 
-    /// @notice Output for `amountIn` of token0 (zeroForOne) or token1, after fees.
-    function quote(uint32 id, bool zeroForOne, uint256 amountIn) public view returns (uint256 amountOut, uint256 protocolFee) {
-        Pool storage p = pools[id];
-        if (p.token0 == address(0)) revert NoPool();
-        (uint256 rIn, uint256 rOut) = zeroForOne ? (uint256(p.reserve0), uint256(p.reserve1)) : (uint256(p.reserve1), uint256(p.reserve0));
+    /// @notice Output for `amountIn` of token0 (zeroForOne) or token1, after the fee.
+    function quote(uint32 id, bool zeroForOne, uint256 amountIn) public view returns (uint256 amountOut) {
+        Pool storage p = _pool(id);
+        (uint256 rIn, uint256 rOut) = _reserves(p, zeroForOne);
         return _out(amountIn, rIn, rOut);
     }
 
-    function _out(uint256 amountIn, uint256 rIn, uint256 rOut) private pure returns (uint256 amountOut, uint256 protocolFee) {
-        if (amountIn == 0) revert InsufficientAmount();
-        if (rIn == 0 || rOut == 0) revert InsufficientLiquidity();
-        protocolFee = (amountIn * PROTOCOL_BPS) / 10_000;
-        uint256 inWithFee = amountIn * (10_000 - FEE_BPS);
-        amountOut = (inWithFee * rOut) / (rIn * 10_000 + inWithFee);
+    /// @notice Output of a two-hop swap: pool `id1` then pool `id2`.
+    function quote2(uint32 id1, bool zeroForOne1, uint32 id2, bool zeroForOne2, uint256 amountIn) external view returns (uint256 amountOut) {
+        _route(id1, zeroForOne1, id2, zeroForOne2);
+        return quote(id2, zeroForOne2, quote(id1, zeroForOne1, amountIn));
     }
 
     // ------------------------------------------------------------------
@@ -132,14 +137,19 @@ contract DogeSwap {
         uint256 amountADesired,
         uint256 amountBDesired,
         uint256 amountAMin,
-        uint256 amountBMin
-    ) external lock returns (uint32 id, uint256 shares) {
+        uint256 amountBMin,
+        uint32 deadline
+    ) external lock notExpired(deadline) returns (uint32 id, uint256 shares) {
         id = poolId(tokenA, tokenB);
         if (id == 0) id = createPool(tokenA, tokenB);
-        Pool storage p = pools[id];
-        bool aIs0 = tokenA == p.token0;
+        bool aIs0 = tokenA == pools[id].token0;
         (uint256 d0, uint256 d1, uint256 m0, uint256 m1) =
             aIs0 ? (amountADesired, amountBDesired, amountAMin, amountBMin) : (amountBDesired, amountADesired, amountBMin, amountAMin);
+        shares = _add(id, d0, d1, m0, m1);
+    }
+
+    function _add(uint32 id, uint256 d0, uint256 d1, uint256 m0, uint256 m1) private returns (uint256 shares) {
+        Pool storage p = _pool(id);
         (uint256 a0, uint256 a1) = _optimal(p, d0, d1, m0, m1);
         uint256 got0 = _pull(p.token0, a0);
         uint256 got1 = _pull(p.token1, a1);
@@ -178,13 +188,13 @@ contract DogeSwap {
         emit LiquidityAdded(id, msg.sender, a0, a1, shares);
     }
 
-    function removeLiquidity(uint32 id, uint256 shares, uint256 amount0Min, uint256 amount1Min)
+    function removeLiquidity(uint32 id, uint256 shares, uint256 amount0Min, uint256 amount1Min, uint32 deadline)
         public
         lock
+        notExpired(deadline)
         returns (uint256 amount0, uint256 amount1)
     {
-        Pool storage p = pools[id];
-        if (p.token0 == address(0)) revert NoPool();
+        Pool storage p = _pool(id);
         if (shares == 0 || sharesOf[id][msg.sender] < shares) revert InsufficientLiquidity();
         uint256 total = p.totalShares;
         amount0 = (shares * p.reserve0) / total;
@@ -211,54 +221,138 @@ contract DogeSwap {
     // Swaps
     // ------------------------------------------------------------------
 
-    function swap(uint32 id, bool zeroForOne, uint256 amountIn, uint256 minAmountOut) public lock returns (uint256 amountOut) {
-        Pool storage p = pools[id];
-        if (p.token0 == address(0)) revert NoPool();
-        (address tIn, address tOut) = zeroForOne ? (p.token0, p.token1) : (p.token1, p.token0);
-        uint256 got = _pull(tIn, amountIn);
-        (uint256 rIn, uint256 rOut) = zeroForOne ? (uint256(p.reserve0), uint256(p.reserve1)) : (uint256(p.reserve1), uint256(p.reserve0));
-        uint256 fee;
-        (amountOut, fee) = _out(got, rIn, rOut);
-        if (amountOut < minAmountOut || amountOut == 0) revert Slippage();
-        if (fee > 0) _push(tIn, feeTo, fee);
-        uint256 newIn = rIn + got - fee;
-        uint256 newOut = rOut - amountOut;
-        if (zeroForOne) _sync(id, p, newIn, newOut);
-        else _sync(id, p, newOut, newIn);
-        _push(tOut, msg.sender, amountOut);
-        emit Swap(id, msg.sender, zeroForOne, got, amountOut, fee);
+    function swap(uint32 id, bool zeroForOne, uint256 amountIn, uint256 minAmountOut, uint32 deadline)
+        public
+        lock
+        notExpired(deadline)
+        returns (uint256 amountOut)
+    {
+        Pool storage p = _pool(id);
+        uint256 got = _pull(zeroForOne ? p.token0 : p.token1, amountIn);
+        amountOut = _swapIn(id, p, zeroForOne, got);
+        if (amountOut < minAmountOut) revert Slippage();
+        _push(zeroForOne ? p.token1 : p.token0, msg.sender, amountOut);
+    }
+
+    /// @notice Two hops in one call: the output of pool `id1` is the input of
+    /// pool `id2`. The middle token never leaves the contract.
+    function swap2(
+        uint32 id1,
+        bool zeroForOne1,
+        uint32 id2,
+        bool zeroForOne2,
+        uint256 amountIn,
+        uint256 minAmountOut,
+        uint32 deadline
+    ) public lock notExpired(deadline) returns (uint256 amountOut) {
+        (Pool storage p1, Pool storage p2) = _route(id1, zeroForOne1, id2, zeroForOne2);
+        uint256 got = _pull(zeroForOne1 ? p1.token0 : p1.token1, amountIn);
+        uint256 mid = _swapIn(id1, p1, zeroForOne1, got);
+        amountOut = _swapIn(id2, p2, zeroForOne2, mid);
+        if (amountOut < minAmountOut) revert Slippage();
+        _push(zeroForOne2 ? p2.token1 : p2.token0, msg.sender, amountOut);
+    }
+
+    /// @dev Moves `amountIn` (already held by the contract) through one pool.
+    function _swapIn(uint32 id, Pool storage p, bool zeroForOne, uint256 amountIn) private returns (uint256 amountOut) {
+        (uint256 rIn, uint256 rOut) = _reserves(p, zeroForOne);
+        amountOut = _out(amountIn, rIn, rOut);
+        if (amountOut == 0) revert InsufficientAmount();
+        if (zeroForOne) _sync(id, p, rIn + amountIn, rOut - amountOut);
+        else _sync(id, p, rOut - amountOut, rIn + amountIn);
+        emit Swap(id, msg.sender, zeroForOne, amountIn, amountOut);
+    }
+
+    function _route(uint32 id1, bool zeroForOne1, uint32 id2, bool zeroForOne2)
+        private
+        view
+        returns (Pool storage p1, Pool storage p2)
+    {
+        if (id1 == id2) revert BadRoute();
+        p1 = _pool(id1);
+        p2 = _pool(id2);
+        address mid1 = zeroForOne1 ? p1.token1 : p1.token0;
+        address mid2 = zeroForOne2 ? p2.token0 : p2.token1;
+        if (mid1 != mid2) revert BadRoute();
     }
 
     // ------------------------------------------------------------------
-    // Packed calls (DRC2.0 Express): no selector, fixed big-endian fields
-    //   0x01 swap:    op(1) id(4) zeroForOne(1) amountIn(16) minOut(16)       = 38 bytes
-    //   0x03 remove:  op(1) id(4) shares(16) min0(16) min1(16)                = 53 bytes
+    // Packed calls (DRC2.0 Express): no selector, fixed big-endian fields.
+    // Express carries at most 56 bytes of calldata.
+    //   0x01 swap:   op(1) id(4) zeroForOne(1) amountIn(16) minOut(16) deadline(4)                  = 42
+    //   0x02 swap2:  op(1) id1(4) zfo1(1) id2(4) zfo2(1) amountIn(16) minOut(16) deadline(4)        = 47
+    //   0x03 remove: op(1) id(4) shares(16) min0(16) min1(16)                                       = 53
+    //   0x04 add:    op(1) id(4) amount0(16) amount1(16) slippageBps(2) deadline(4)                 = 43
+    //   0x05 create: op(1) tokenA(20) tokenB(20)                                                    = 41
+    // `add` takes desired amounts and accepts down to (10000 − slippageBps)/10000 of each.
+    // `remove` has no deadline field (it would not fit); its minimums protect it.
     // ------------------------------------------------------------------
 
     fallback(bytes calldata data) external returns (bytes memory) {
         if (data.length == 0) revert BadPacked();
         uint8 op = uint8(data[0]);
-        if (op == 0x01 && data.length == 38) {
-            uint32 id = uint32(bytes4(data[1:5]));
-            bool zeroForOne = data[5] != 0;
-            uint256 amountIn = uint128(bytes16(data[6:22]));
-            uint256 minOut = uint128(bytes16(data[22:38]));
-            return abi.encode(swap(id, zeroForOne, amountIn, minOut));
+        if (op == 0x01 && data.length == 42) {
+            return abi.encode(
+                swap(_u32(data, 1), data[5] != 0, _u128(data, 6), _u128(data, 22), _u32(data, 38))
+            );
+        }
+        if (op == 0x02 && data.length == 47) {
+            return abi.encode(_packedSwap2(data));
         }
         if (op == 0x03 && data.length == 53) {
-            uint32 id = uint32(bytes4(data[1:5]));
-            uint256 shares = uint128(bytes16(data[5:21]));
-            uint256 min0 = uint128(bytes16(data[21:37]));
-            uint256 min1 = uint128(bytes16(data[37:53]));
-            (uint256 a0, uint256 a1) = removeLiquidity(id, shares, min0, min1);
+            (uint256 a0, uint256 a1) = removeLiquidity(_u32(data, 1), _u128(data, 5), _u128(data, 21), _u128(data, 37), 0);
             return abi.encode(a0, a1);
         }
+        if (op == 0x04 && data.length == 43) {
+            return abi.encode(_packedAdd(data));
+        }
+        if (op == 0x05 && data.length == 41) {
+            return abi.encode(createPool(address(bytes20(data[1:21])), address(bytes20(data[21:41]))));
+        }
         revert BadPacked();
+    }
+
+    function _packedSwap2(bytes calldata data) private returns (uint256) {
+        bool zfo1 = data[5] != 0;
+        bool zfo2 = data[10] != 0;
+        return swap2(_u32(data, 1), zfo1, _u32(data, 6), zfo2, _u128(data, 11), _u128(data, 27), _u32(data, 43));
+    }
+
+    function _packedAdd(bytes calldata data) private lock notExpired(_u32(data, 39)) returns (uint256) {
+        uint256 bps = uint16(bytes2(data[37:39]));
+        if (bps > 10_000) revert BadPacked();
+        uint256 d0 = _u128(data, 5);
+        uint256 d1 = _u128(data, 21);
+        return _add(_u32(data, 1), d0, d1, (d0 * (10_000 - bps)) / 10_000, (d1 * (10_000 - bps)) / 10_000);
+    }
+
+    function _u32(bytes calldata data, uint256 at) private pure returns (uint32) {
+        return uint32(bytes4(data[at:at + 4]));
+    }
+
+    function _u128(bytes calldata data, uint256 at) private pure returns (uint256) {
+        return uint128(bytes16(data[at:at + 16]));
     }
 
     // ------------------------------------------------------------------
     // Internals
     // ------------------------------------------------------------------
+
+    function _pool(uint32 id) private view returns (Pool storage p) {
+        p = pools[id];
+        if (p.token0 == address(0)) revert NoPool();
+    }
+
+    function _reserves(Pool storage p, bool zeroForOne) private view returns (uint256 rIn, uint256 rOut) {
+        (rIn, rOut) = zeroForOne ? (uint256(p.reserve0), uint256(p.reserve1)) : (uint256(p.reserve1), uint256(p.reserve0));
+    }
+
+    function _out(uint256 amountIn, uint256 rIn, uint256 rOut) private pure returns (uint256 amountOut) {
+        if (amountIn == 0) revert InsufficientAmount();
+        if (rIn == 0 || rOut == 0) revert InsufficientLiquidity();
+        uint256 inWithFee = amountIn * (10_000 - FEE_BPS);
+        amountOut = (inWithFee * rOut) / (rIn * 10_000 + inWithFee);
+    }
 
     function _sync(uint32 id, Pool storage p, uint256 r0, uint256 r1) private {
         if (r0 > type(uint128).max || r1 > type(uint128).max) revert Overflow();
@@ -281,8 +375,9 @@ contract DogeSwap {
     }
 
     function _call(address token, bytes memory data) private {
+        if (token.code.length == 0) revert TransferFailed();
         (bool ok, bytes memory ret) = token.call(data);
-        if (!ok || (ret.length != 0 && !abi.decode(ret, (bool)))) revert TransferFailed();
+        if (!ok || (ret.length != 0 && (ret.length != 32 || !abi.decode(ret, (bool))))) revert TransferFailed();
     }
 
     function _sqrt(uint256 y) private pure returns (uint256 z) {

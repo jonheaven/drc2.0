@@ -9,7 +9,7 @@ Dogecoin draws.
 | Where the reserves are | L1 outputs at a published vault address | DogeSwap's EVM balance |
 | Who can move them | the vault key holder (trusted, watched) | nobody: only the contract's rules |
 | Settlement | a later payout signed by the vault | in the same engine block, by every indexer |
-| Curve | `x·y = k`, 30 or 100 bps tier, 5 bps protocol | `x·y = k`, 30 bps, 5 bps protocol |
+| Curve | `x·y = k`, 30 or 100 bps tier, 5 bps protocol | `x·y = k`, 30 bps, all to liquidity providers |
 
 ## Why DOGE does not go into the EVM
 
