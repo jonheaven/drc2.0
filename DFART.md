@@ -130,7 +130,10 @@ Packed calls ([PACKED.md](PACKED.md), layout [packed/DogFart.json](packed/DogFar
 
 `minOut` is for the whole amount; on a partial fill you get at least that rate for the part that filled.
 A buy's floor must be at most `borkinIn · y / up`; a sell's at most `dfartIn · lo / y` (step 1 above),
-or the order is refused. Wallets send exactly those floors (wowweb `dogFartBuyFloor`, `dogFartSellFloor`).
+or the order is refused. Wallets start from those floors (wowweb `dogFartBuyFloor`, `dogFartSellFloor`)
+and may loosen them by a room the trader picks, so an order that lands a block or two late is not refused
+(doginals.lol offers none / 5% / 10%, default 5%; pre-orders before the opening use the exact floor, since
+the price can't move before it).
 
 Each address has one order at a time. A second order in the same block adds to the first (same side only).
 
